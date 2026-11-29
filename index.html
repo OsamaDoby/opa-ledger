@@ -325,6 +325,13 @@ table:has(#cmp-body) th:first-child{white-space:nowrap}
 #toast.ok{border-color:color-mix(in srgb,var(--a) 55%,transparent)}
 #toast.ok .tic{color:var(--a)}
 #toast.err .tic{color:var(--ex)}
+
+/* row icons: fixed icon column, text starts at the same x in every row */
+.tcell{display:grid!important;grid-template-columns:32px minmax(0,1fr);justify-content:stretch!important;align-items:center;column-gap:10px;text-align:start!important;width:100%}
+.tcell>.ico{justify-self:center;margin:0}
+.tcell>div,.tcell>span:not(.ico){text-align:start}
+.tcell>div>span,.tcell small{text-align:start}
+.tcell small.num{direction:inherit;unicode-bidi:isolate;text-align:start}
 </style>
 </head>
 <body>
