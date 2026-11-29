@@ -89,7 +89,7 @@ section{padding:10px 0 44px}
 .kpi{padding:16px 18px;position:relative;overflow:hidden}
 .kpi span{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);font-weight:700}
 .kpi span svg.i{width:16px;height:16px}
-.kpi b{display:block;font-family:Sora,Cairo,sans-serif;font-size:clamp(20px,3vw,26px);margin-top:4px;font-weight:700}
+.kpi b{display:block;font-family:Sora,Cairo,sans-serif;font-size:clamp(18px,2.4vw,25px);margin-top:6px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
 .kpi.net{background:linear-gradient(135deg,color-mix(in srgb,var(--a) 22%,var(--g)),color-mix(in srgb,var(--a2) 18%,var(--g)))}
 .kpi.net b{color:var(--a)}
 .kpi.exp b{color:var(--ex)}
@@ -98,6 +98,7 @@ section{padding:10px 0 44px}
 @media(min-width:1040px){.layout{grid-template-columns:1fr 300px;align-items:start}}
 .maincol,.sidecol{display:grid;gap:var(--gap);min-width:0}
 .twin{display:grid;gap:var(--gap)}
+.twin>*,.maincol>*{min-width:0}
 @media(min-width:900px){.twin{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}}
 /* form */
 label{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:12px 0 6px}
@@ -120,20 +121,43 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
 .tile.ex.on{border-color:var(--ex);background:color-mix(in srgb,var(--ex) 12%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--ex) 14%,transparent)}
 #cancel-edit{display:none;margin-top:8px;text-align:center}
 #cancel-edit button{background:none;border:none;color:var(--mut);font-weight:800;font-family:inherit;cursor:pointer;font-size:13px;text-decoration:underline}
-/* tables */
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{color:var(--mut);font-size:12px;font-weight:700;text-align:start;padding:8px 8px;border-bottom:1px solid var(--line)}
-td{padding:10px 8px;border-bottom:1px solid var(--line);font-weight:600;vertical-align:middle}
+/* tables: fixed grid, every column centered on one axis */
+table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+th{color:var(--mut);font-size:12px;font-weight:700;text-align:center;padding:9px 5px;height:36px;vertical-align:middle;border-bottom:1px solid var(--line);overflow:hidden;text-overflow:ellipsis}
+td{text-align:center;padding:0 5px;height:56px;vertical-align:middle;border-bottom:1px solid var(--line);font-weight:600}
+th:first-child{width:46%}
+table:has(#pr-body) th:first-child,table:has(#cash-hist) th:first-child{width:36%}
+table:has(#canc-body) td:first-child{width:46%}
+table:has(#cmp-body) th:first-child{width:20%}
+#today-body td{height:60px}
+#q-body td,#canc-body td{height:66px}
+#pr-body td{height:56px}
+#cash-hist td{height:46px}
+#cmp-body td{height:40px}
+td.num{white-space:nowrap}
+.tcell{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;min-width:0}
+.tcell>div{min-width:0}
+.tcell>div>span{display:block;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tcell small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut);font-size:11.5px;font-weight:600;line-height:1.3}
 tbody tr{transition:.15s}
 tbody tr:hover{background:color-mix(in srgb,var(--a) 6%,transparent)}
 tr:last-child td{border-bottom:0}
 tbody tr.rowlink{cursor:pointer}
 .tcell{display:flex;align-items:center;gap:10px}
 .tcell small{display:block;color:var(--mut);font-size:12px;font-weight:600;line-height:1.3}
-.num{font-family:Sora,Cairo,sans-serif;direction:ltr;unicode-bidi:embed}
+.num{font-family:Sora,Cairo,sans-serif;direction:ltr;unicode-bidi:embed;font-variant-numeric:tabular-nums}
 .xc{color:var(--ex)!important}.pos{color:var(--a)}
 .empty{color:var(--mut);font-weight:600;text-align:center;padding:18px;font-size:13.5px}
 #canc-body td{opacity:.6}#canc-body .strike{text-decoration:line-through}
+/* tiles and stat cards: label and number share one centerline */
+.kpi{text-align:center}
+.kpi span{justify-content:center;text-align:center}
+.kpi span .ii{position:absolute;inset-inline-start:14px;top:15px;opacity:.5}
+.kpi b{text-align:center}
+.stat{text-align:center}
+.stat b{text-align:center}
+.stat small{text-align:center}
+.cat{text-align:center}
 /* month cards */
 .cats{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(215px,1fr))}
 .cat{display:flex;align-items:center;gap:12px;background:var(--g2);border:1px solid var(--line);border-radius:17px;padding:12px 14px;transition:.2s}
@@ -204,7 +228,7 @@ tbody tr.rowlink{cursor:pointer}
 .tgl.on{background:var(--a)}
 .tgl.on:after{inset-inline-start:23px}
 .sec{font-size:12px;font-weight:800;color:var(--a);margin:16px 0 4px}
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg);color:var(--tx);border:1px solid var(--gb);border-radius:13px;padding:10px 18px;font-weight:800;font-size:13px;z-index:99;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:88%;text-align:center}
+#toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg);color:var(--tx);border:1px solid var(--gb);border-radius:13px;padding:10px 18px;font-weight:800;font-size:13px;z-index:99;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:88%;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 #toast.err{border-color:var(--ex);color:var(--ex)}
 
@@ -221,6 +245,9 @@ tbody tr.rowlink{cursor:pointer}
 .chartbox .gl{stroke:var(--line);stroke-width:1}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
 .stat{background:var(--g2);border:1px solid var(--line);border-radius:15px;padding:10px 14px}
+.stat span{min-height:2.7em}
+#cmp-body td:first-child{white-space:nowrap;font-size:12.5px}
+table:has(#cmp-body) th:first-child{white-space:nowrap}
 .stat span{font-size:12px;color:var(--mut);font-weight:700;display:block}
 .stat b{font-family:Sora,Cairo,sans-serif;font-size:18px;display:block}
 .stat small{color:var(--mut);font-size:11.5px;font-weight:600}
@@ -237,6 +264,14 @@ tbody tr.rowlink{cursor:pointer}
 .eq div{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:14px;padding:6px 2px;border-bottom:1px dashed var(--line)}
 .eq div:last-child{border-bottom:0;font-size:15px}
 @media(max-width:560px){
+ table:has(#cmp-body){font-size:11.5px}
+ table:has(#cmp-body) td,table:has(#cmp-body) th{padding:0 1px}
+ table:has(#cmp-body) th{font-size:10px}
+ #cmp-body td{height:38px;font-size:11px}
+ #cmp-body td:first-child{font-size:10.5px;white-space:nowrap}
+ .kpi{padding:14px 8px}
+ .kpi b{font-size:17px;letter-spacing:-.2px}
+ .kpi span{font-size:11.5px;min-height:32px;align-items:center;justify-content:center;text-align:center}
  .vtabs button{padding:9px 6px;font-size:12px;gap:4px}.vtabs button svg.i{width:15px;height:15px}
  .head{align-items:stretch}
  .dnav{display:grid;grid-template-columns:auto 1fr auto;width:100%}
@@ -250,8 +285,46 @@ tbody tr.rowlink{cursor:pointer}
  .dnav #b-today{grid-column:3;grid-row:2;padding:0;width:100%}
  #m-branch{display:none}
  .cats{grid-template-columns:1fr 1fr;gap:8px}
- .cat{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}
+ .cat{flex-direction:column;align-items:center;gap:8px;padding:12px}
+ .kpi span .ii{display:none!important}
 }
+
+/* final: two-line clamp on row detail, uniform row heights */
+.tcell small{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis}
+
+/* cash drawer: every value on one centre axis */
+.eq b{width:108px;min-width:108px;text-align:center;white-space:nowrap;display:inline-block;flex:none}
+
+/* type picker: one field, opens a scrollable list */
+.picker{position:relative}
+.pickfield{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;height:52px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--tx);font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;transition:.2s;text-align:start}
+.pickfield .val{display:flex;align-items:center;gap:10px;min-width:0}
+.pickfield .val>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pickfield .chev{display:grid;place-items:center;color:var(--mut);transition:transform .2s}
+.picker.open .pickfield{border-color:var(--a)}
+.picker.open .chev{transform:rotate(180deg)}
+.picker .tiles{display:none}
+.picker.open .tiles{display:block;margin-top:8px;max-height:min(240px,42vh);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px;border-radius:16px;border:1px solid var(--line);background:var(--field)}
+.picker.open .tile{width:100%;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:9px 10px;border-radius:11px;border:1px solid transparent;background:transparent;text-align:start;font-size:14px}
+.picker.open .tile:hover{background:var(--field)}
+.picker.open .tile.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 14%,transparent)}
+
+/* icon picker: one field, scrollable grid */
+.picker .iconpick{display:none}
+.picker.open .iconpick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px;max-height:min(224px,40vh);overflow-y:auto;padding:8px;border-radius:16px;border:1px solid var(--line);background:var(--field)}
+.picker.open .iconpick button{width:100%;height:46px}
+.pickfield .icw{display:inline-flex;align-items:center;color:var(--a)}
+.iconbtn{background:none;border:0;padding:0;cursor:pointer;display:grid;place-items:center;border-radius:12px}
+.iconbtn:active{opacity:.65}
+/* toast: icon + text */
+#toast{display:flex;align-items:center;justify-content:center;gap:8px}
+#toast .tic{display:inline-flex;flex:none}
+#toast .tic svg.i{width:16px;height:16px}
+#iconmodal{z-index:75}
+#emodal{z-index:70}
+#toast.ok{border-color:color-mix(in srgb,var(--a) 55%,transparent)}
+#toast.ok .tic{color:var(--a)}
+#toast.err .tic{color:var(--ex)}
 </style>
 </head>
 <body>
@@ -322,7 +395,13 @@ tbody tr.rowlink{cursor:pointer}
           <div class="ph"><h2><span class="ii" data-i="plus"></span><span data-ar="إضافة عملية" data-en="New entry">إضافة عملية</span></h2></div>
           <label style="margin-top:0" data-ar="نوع العملية" data-en="Type">نوع العملية</label>
           <input type="hidden" id="f-type">
-          <div class="tiles" id="type-tiles"></div>
+          <div class="picker" id="type-picker">
+            <button type="button" class="pickfield" id="type-field" onclick="toggleTypeList()" aria-haspopup="listbox" aria-expanded="false">
+              <span class="val" id="type-field-in"></span>
+              <span class="chev" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+            </button>
+            <div class="tiles" id="type-tiles" role="listbox"></div>
+          </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">
             <div id="ff-amount"><label><span data-ar="المبلغ" data-en="Amount">المبلغ</span> (<span class="curl"></span>)</label><input id="f-amount" type="number" inputmode="decimal" min="0" placeholder="0"></div>
             <div id="f-comm-wrap"><label><span data-ar="العمولة / الربح" data-en="Commission">العمولة / الربح</span> (<span class="curl"></span>)</label><input id="f-comm" type="number" inputmode="decimal" min="0" placeholder="0"></div>
@@ -487,6 +566,15 @@ tbody tr.rowlink{cursor:pointer}
 </div></section>
 </div>
 
+<!-- icon picker modal -->
+<div class="ov" id="iconmodal" onclick="if(event.target===this)closeIconModal()">
+  <div class="mbox actbox" style="max-width:400px;height:auto;max-height:88vh">
+    <h2 id="ic-title" style="font-size:17px;margin:0 0 12px;font-weight:900"></h2>
+    <div class="iconpick" id="ic-grid" style="max-height:min(360px,52vh);overflow-y:auto"></div>
+    <div class="actrow" style="margin-top:14px"><button class="btn ghost" onclick="closeIconModal()" data-ar="رجوع" data-en="Back">رجوع</button></div>
+  </div>
+</div>
+
 <!-- entry actions modal -->
 <div class="ov" id="emodal" onclick="if(event.target===this)closeEModal()">
   <div class="mbox actbox" style="max-width:380px">
@@ -526,13 +614,19 @@ tbody tr.rowlink{cursor:pointer}
     </div>
 
     <div class="tabp" id="tab-cats">
-      <p class="sub" data-ar="تقدر تغيّر اسم أي بند. البنود المضافة بس هي اللي تتحذف." data-en="Any category can be renamed. Only categories you added can be deleted.">تقدر تغيّر اسم أي بند. البنود المضافة بس هي اللي تتحذف.</p>
+      <p class="sub" data-ar="تقدر تغيّر اسم أي بند أو أيقونته من غير ما تمسحه. البنود المضافة بس هي اللي تتحذف." data-en="Any category can be renamed or get a new icon. Only categories you added can be deleted.">تقدر تغيّر اسم أي بند أو أيقونته من غير ما تمسحه. البنود المضافة بس هي اللي تتحذف.</p>
       <div id="cat-list"></div>
       <div class="sec" data-ar="بند جديد" data-en="New category">بند جديد</div>
       <label style="margin-top:0" data-ar="اسم البند" data-en="Category name">اسم البند</label>
       <input id="nc-name" maxlength="30">
       <label data-ar="الأيقونة" data-en="Icon">الأيقونة</label>
-      <div class="iconpick" id="nc-icons"></div>
+      <div class="picker" id="icon-picker">
+        <button type="button" class="pickfield" id="icon-field" onclick="toggleIconPick()" aria-expanded="false">
+          <span class="val" id="icon-field-in"></span>
+          <span class="chev" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+        </button>
+        <div class="iconpick" id="nc-icons"></div>
+      </div>
       <label data-ar="النوع" data-en="Kind">النوع</label>
       <div class="seg">
         <button id="nc-in" class="on" onclick="setKind('in')" data-ar="دخل (له عمولة/ربح)" data-en="Income (has profit)">دخل (له عمولة/ربح)</button>
@@ -638,10 +732,18 @@ var ICON_PATHS={
  drawer:'<rect x="3" y="9" width="18" height="11" rx="3"/><path d="M7 9V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3M9.5 14.5h5"/>',
  daily:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2"/>',
  grip:'M5 7h14M5 12h14M5 17h14',
- ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>'
+ ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+ car:'<path d="M3.5 13.5l1.8-5.2h13.4l1.8 5.2v4.3h-3M3.5 17.8v-4.3M6.5 17.8h11"/><circle cx="7" cy="17.8" r="1.7"/><circle cx="17" cy="17.8" r="1.7"/>',
+ bag:'<path d="M6 8h12l1.2 12.5H4.8z"/><path d="M9 8V6.2a3 3 0 0 1 6 0V8"/>',
+ home:'<path d="M3.5 11L12 4l8.5 7M6 9.8V20h12V9.8M10 20v-5h4v5"/>',
+ sim:'<path d="M7 3h7.5L19 7.5V21H7z"/><rect x="10" y="10" width="4.5" height="5" rx="1"/>',
+ screen:'<rect x="3" y="4.5" width="18" height="12" rx="2.4"/><path d="M3 20h18"/>',
+ key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16.5 6.5l2.5 2.5M14.5 8.5l2.5 2.5"/>',
+ battery:'<rect x="3" y="8" width="15" height="8" rx="2.4"/><path d="M21 11v2M7 11v2M10.5 11v2"/>',
+ cup:'<path d="M5 7h11v5.5a4.5 4.5 0 0 1-4.5 4.5h-2A4.5 4.5 0 0 1 5 12.5zM16 9h1.8a2.2 2.2 0 0 1 0 4.4H16M4 21h14"/>'
 };
 var EMOJI_ICON={'🎧':'headphones','⌚':'watch','🔌':'plug','📟':'phone','🖥️':'monitor','🖨️':'printer','💾':'storage','🛜':'wifi','🧰':'tools','📦':'box','🪙':'coin','🏧':'atm','🧾':'receipt','⚡':'bolt','🎁':'gift','🛒':'cart','📱':'topup','💳':'epay','🔧':'hw','💻':'sw','🏷️':'sale','🔄':'exchange'};
-var PICK_ICONS=['headphones','watch','plug','phone','monitor','printer','storage','wifi','tools','box','coin','atm','bolt','gift','cart','tag'];
+var PICK_ICONS=['headphones','watch','plug','phone','monitor','printer','storage','wifi','tools','box','coin','atm','bolt','gift','cart','tag','receipt','wallet','coins','epay','sale','purchase','exchange','store','car','bag','home','sim','screen','key','battery','cup','calendar','chart','list'];
 function ic(key,extra){
   var k=ICON_PATHS[key]?key:(EMOJI_ICON[key]||'tag');
   var p=ICON_PATHS[k];
@@ -685,7 +787,8 @@ var PREFS = (function(){var d={shop:'',mainBranch:'',currency:'',accent:'teal',d
 var ACCENTS={teal:['#5eead4','#818cf8','#0d9488','#4f46e5'],blue:['#60a5fa','#a78bfa','#2563eb','#7c3aed'],gold:['#fbbf24','#fb923c','#b45309','#c2410c'],rose:['#fb7185','#c084fc','#e11d48','#9333ea'],emerald:['#34d399','#22d3ee','#059669','#0891b2']};
 function rebuildTypes(){
   var o=PREFS.typeNames||{};
-  TYPES=DEFAULT_TYPES.map(function(t){var n=o[t[0]]||{};return [t[0],n.ar||t[1],n.en||t[2],t[3],t[4],0]}).concat(CUSTOM_TYPES);
+  var ic2=PREFS.typeIcons||{};
+  TYPES=DEFAULT_TYPES.map(function(t){var n=o[t[0]]||{};return [t[0],n.ar||t[1],n.en||t[2],ic2[t[0]]||t[3],t[4],0]}).concat(CUSTOM_TYPES);
   var ord=PREFS.typeOrder;
   if(ord&&ord.length){TYPES=TYPES.map(function(t,i){var p=ord.indexOf(t[0]);return [p<0?1e6+i:p,t]}).sort(function(a,b){return a[0]-b[0]}).map(function(x){return x[1]})}
 }
@@ -879,11 +982,29 @@ function renderTypeTiles(){
   var sel=document.getElementById('f-type').value;
   if(!tFind(sel))sel=allTypes()[0][0];
   document.getElementById('f-type').value=sel;
-  document.getElementById('type-tiles').innerHTML=allTypes().map(function(t){
-    return '<button type="button" class="tile'+(t[4]==='ex'?' ex':'')+(t[0]===sel?' on':'')+'" onclick="selectType(\''+t[0]+'\')">'+tile(t[3],t[4]==='ex',true)+'<span>'+esc(LANG==='ar'?t[1]:t[2])+'</span></button>'
+  var list=allTypes();
+  document.getElementById('type-tiles').innerHTML=list.map(function(t){
+    return '<button type="button" class="tile'+(t[4]==='ex'?' ex':'')+(t[0]===sel?' on':'')+'" role="option" aria-selected="'+(t[0]===sel?'true':'false')+'" onclick="selectType(\''+t[0]+'\')">'+tile(t[3],t[4]==='ex',true)+'<span>'+esc(LANG==='ar'?t[1]:t[2])+'</span></button>'
   }).join('');
+  var cur=list.filter(function(t){return t[0]===sel})[0]||list[0];
+  var f=document.getElementById('type-field-in');
+  if(f&&cur)f.innerHTML=tile(cur[3],cur[4]==='ex',true)+'<span>'+esc(LANG==='ar'?cur[1]:cur[2])+'</span>';
 }
-function selectType(id){document.getElementById('f-type').value=id;renderTypeTiles();typeChanged()}
+function toggleTypeList(force){
+  var p=document.getElementById('type-picker'),b=document.getElementById('type-field');
+  if(!p)return;
+  var open=(force===undefined)?!p.classList.contains('open'):!!force;
+  p.classList.toggle('open',open);
+  if(b)b.setAttribute('aria-expanded',open?'true':'false');
+  if(open){var on=p.querySelector('.tile.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({block:'nearest'})}catch(e){}}
+}
+document.addEventListener('click',function(e){
+  var p=document.getElementById('type-picker');
+  if(p&&!p.contains(e.target))toggleTypeList(false);
+  var q=document.getElementById('icon-picker');
+  if(q&&!q.contains(e.target))toggleIconPick(false);
+});
+function selectType(id){document.getElementById('f-type').value=id;renderTypeTiles();typeChanged();toggleTypeList(false)}
 function typeChanged(){
   var isExp=tKind(document.getElementById('f-type').value)==='ex';
   document.getElementById('f-comm-wrap').style.display=isExp?'none':'block';
@@ -1030,13 +1151,22 @@ function renderCatList(){
   var ar=LANG==='ar';
   document.getElementById('cat-list').innerHTML=allTypes().map(function(t,i){
     var custom=t[5]===1;
-    return '<div class="srow">'+tile(t[3],t[4]==='ex',true)+'<input value="'+esc(ar?t[1]:t[2])+'" onchange="renameType('+i+',this.value)"><span class="kd '+(t[4]==='ex'?'ex':'in')+'">'+(t[4]==='ex'?(ar?'مصروف':'Expense'):(ar?'دخل':'Income'))+'</span><button class="delb" '+(custom?'':'disabled')+' onclick="delCategory('+i+')">'+ic('trash')+'</button></div>'
+    return '<div class="srow"><button type="button" class="iconbtn" onclick="openIconModal('+i+')" title="'+(ar?'تغيير الأيقونة':'Change icon')+'">'+tile(t[3],t[4]==='ex',true)+'</button><input value="'+esc(ar?t[1]:t[2])+'" onchange="renameType('+i+',this.value)"><span class="kd '+(t[4]==='ex'?'ex':'in')+'">'+(t[4]==='ex'?(ar?'مصروف':'Expense'):(ar?'دخل':'Income'))+'</span><button class="delb" '+(custom?'':'disabled')+' onclick="delCategory('+i+')">'+ic('trash')+'</button></div>'
   }).join('');
 }
 function renderIconPick(){
   document.getElementById('nc-icons').innerHTML=PICK_ICONS.map(function(k){
-    return '<button class="'+(k===ncIcon?'on':'')+'" onclick="ncIcon=\''+k+'\';renderIconPick()">'+ic(k)+'</button>'
+    return '<button type="button" class="'+(k===ncIcon?'on':'')+'" onclick="ncIcon=\''+k+'\';renderIconPick();toggleIconPick(false)">'+ic(k)+'</button>'
   }).join('');
+  var f=document.getElementById('icon-field-in');
+  if(f)f.innerHTML='<span class="icw">'+ic(ncIcon)+'</span>';
+}
+function toggleIconPick(force){
+  var p=document.getElementById('icon-picker'),b=document.getElementById('icon-field');
+  if(!p)return;
+  var open=(force===undefined)?!p.classList.contains('open'):!!force;
+  p.classList.toggle('open',open);
+  if(b)b.setAttribute('aria-expanded',open?'true':'false');
 }
 function setKind(k){ncKind=k;document.getElementById('nc-in').classList.toggle('on',k==='in');document.getElementById('nc-ex').classList.toggle('on',k==='ex')}
 function customPayload(arr){return arr.map(function(x){return {id:x[0],ar:x[1],en:x[2],icon:x[3],kind:x[4]}})}
@@ -1047,9 +1177,11 @@ async function renameType(i,v){
     var e=await saveSetting('custom_types',customPayload(next));
     if(e){toast((LANG==='ar'?'الاسم متحفظش: ':'Not saved: ')+(e.message||e),true,true);return}
     CUSTOM_TYPES=next;rebuildTypes();applyLang();renderSettings();
+    toast(LANG==='ar'?'اتحفظ الاسم':'Name saved');
   }else{
     var o=PREFS.typeNames||{};o[t[0]]=Object.assign({},o[t[0]]||{});o[t[0]][LANG]=v;
     await setPref('typeNames',o);renderSettings();
+    toast(LANG==='ar'?'اتحفظ الاسم':'Name saved');
   }
 }
 async function addCategory(){
@@ -1133,7 +1265,8 @@ async function saveSetting(key,val){
 var TOAST_T=null;
 function toast(msg,isErr,long){
   var t=document.getElementById('toast');
-  t.textContent=msg;t.classList.toggle('err',!!isErr);t.classList.add('on');
+  t.innerHTML='<span class="tic">'+ic(isErr?'ban':'check')+'</span><span>'+esc(msg)+'</span>';
+  t.classList.toggle('err',!!isErr);t.classList.toggle('ok',!isErr);t.classList.add('on');
   clearTimeout(TOAST_T);
   TOAST_T=setTimeout(function(){t.classList.remove('on')},long?9000:2500);
 }
@@ -1172,6 +1305,33 @@ function openEntryAct(i,canc){
   document.getElementById('emodal').classList.add('open');
 }
 function closeEModal(){document.getElementById('emodal').classList.remove('open')}
+var ICON_TARGET=null;
+function openIconModal(i){
+  ICON_TARGET=i;var t=allTypes()[i];if(!t)return;
+  var ar=LANG==='ar';
+  document.getElementById('ic-title').textContent=(ar?'أيقونة ':'Icon for ')+(ar?t[1]:t[2]);
+  document.getElementById('ic-grid').innerHTML=PICK_ICONS.map(function(k){
+    return '<button type="button" class="'+(k===t[3]?'on':'')+'" onclick="setTypeIcon(\''+k+'\')">'+ic(k)+'</button>'
+  }).join('');
+  document.getElementById('iconmodal').classList.add('open');
+}
+function closeIconModal(){document.getElementById('iconmodal').classList.remove('open')}
+async function setTypeIcon(key){
+  var i=ICON_TARGET,t=allTypes()[i];if(!t)return;
+  var ar=LANG==='ar';
+  closeIconModal();
+  if(t[5]===1){
+    var next=CUSTOM_TYPES.map(function(x){return x[0]===t[0]?[x[0],x[1],x[2],key,x[4],1]:x});
+    var e=await saveSetting('custom_types',customPayload(next));
+    if(e){toast((ar?'الأيقونة متحفظتش: ':'Icon not saved: ')+(e.message||e),true,true);return}
+    CUSTOM_TYPES=next;rebuildTypes();
+  }else{
+    var o=Object.assign({},PREFS.typeIcons||{});o[t[0]]=key;
+    await setPref('typeIcons',o);
+  }
+  applyLang();renderSettings();renderTypeTiles();renderAll();
+  toast(ar?'اتغيرت الأيقونة':'Icon changed');
+}
 function editEntry(){
   var e=ACT_ENTRY; if(!e)return;
   closeEModal();
@@ -1210,12 +1370,14 @@ async function confirmDelete(){
   var r=(inp.value||'').trim();
   if(!r){document.getElementById('ea-err').textContent=LANG==='ar'?'اكتب سبب الإلغاء':'Enter the cancellation reason';return}
   var q=await sb.from('entries').update({status:'cancelled',cancel_reason:r}).eq('id',ACT_ENTRY.id);
-  if(q.error){document.getElementById('ea-err').textContent=LANG==='ar'?'حصل خطأ، حاول تاني':'Failed, try again';return}
+  if(q.error){document.getElementById('ea-err').textContent=LANG==='ar'?'حصل خطأ، حاول تاني':'Failed, try again';toast(LANG==='ar'?'الإلغاء متمشيش':'Cancel failed',true);return}
   closeEModal();await loadMonth();
+  toast(LANG==='ar'?'اتلغت العملية':'Entry cancelled');
 }
 async function restoreEntry(){
   var q=await sb.from('entries').update({status:'active',cancel_reason:null}).eq('id',ACT_ENTRY.id);
   closeEModal();await loadMonth();
+  toast(q&&q.error?(LANG==='ar'?'الاسترجاع فشل':'Restore failed'):(LANG==='ar'?'اترجعت العملية':'Entry restored'),!!(q&&q.error));
 }
 /* ---------- CSV export (opens in Excel) ---------- */
 function exportCSV(){
@@ -1235,6 +1397,7 @@ function exportCSV(){
   var mm=viewMonth.getFullYear()+'-'+String(viewMonth.getMonth()+1).padStart(2,'0');
   a.download='opa-ledger-'+mm+'.csv';
   document.body.appendChild(a);a.click();a.remove();
+  toast(LANG==='ar'?'اتنزل ملف الشهر':'Month file downloaded');
 }
 async function addEntry(){
   var err=document.getElementById('f-err');err.textContent='';
@@ -1247,16 +1410,18 @@ async function addEntry(){
   if(EDIT_ENTRY){
     var ru=await sb.from('entries').update({type:type,amount:amount,commission:comm,note:note}).eq('id',EDIT_ENTRY.id);
     btn.disabled=false;
-    if(ru.error){err.textContent=LANG==='ar'?'حصل خطأ أثناء الحفظ، حاول تاني':'Save failed, try again';return}
+    if(ru.error){err.textContent=LANG==='ar'?'حصل خطأ أثناء الحفظ، حاول تاني':'Save failed, try again';toast(LANG==='ar'?'التعديل متحفظش':'Edit not saved',true);return}
     cancelEdit();
     await loadMonth();
+    toast(LANG==='ar'?'اتحفظ التعديل':'Edit saved');
     return;
   }
   var r=await sb.from('entries').insert({type:type,amount:amount,commission:comm,note:note,branch:BRANCH});
   btn.disabled=false;
-  if(r.error){err.textContent=LANG==='ar'?'حصل خطأ أثناء الحفظ، حاول تاني':'Save failed, try again';return}
+  if(r.error){err.textContent=LANG==='ar'?'حصل خطأ أثناء الحفظ، حاول تاني':'Save failed, try again';toast(LANG==='ar'?'العملية متسجلتش':'Entry not saved',true);return}
   document.getElementById('f-amount').value='';document.getElementById('f-comm').value='';document.getElementById('f-note').value='';
   await loadMonth();
+  toast(LANG==='ar'?'اتسجلت العملية':'Entry saved');
 }
 
 /* ---------- profits by category ---------- */
@@ -1530,7 +1695,7 @@ async function saveCash(){
   var all=Object.assign({},CASH);all[BRANCH]=Object.assign({},all[BRANCH]||{});
   all[BRANCH][dkey(dayDate)]={o:x.op,c:c,x:x.exp,t:new Date().toISOString()};
   var e=await saveSetting('cash',all);
-  if(e){err.textContent=(ar?'الجرد متحفظش: ':'Not saved: ')+(e.message||e);return}
+  if(e){err.textContent=(ar?'الجرد متحفظش: ':'Not saved: ')+(e.message||e);toast(ar?'الجرد متحفظش':'Count not saved',true);return}
   CASH=all;renderCash();toast(ar?'اتحفظ الجرد':'Count saved');
 }
 function renderCashRules(){
