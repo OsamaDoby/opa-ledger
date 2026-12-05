@@ -607,6 +607,104 @@ html[data-hdr=c] .bs,html[data-hdr=c] .bs-sync{display:flex}
 html[data-hdr=c] .brand .bt{font-size:17px;font-weight:900}
 .brand img.opa{height:34px;width:auto;cursor:pointer}
 .brand .li{display:none}html:not(.dark) .brand .li{display:block}html:not(.dark) .brand .ld{display:none}
+
+/* v7: looks Minimal (fin) and Dashboard (pro) */
+/* A: minimal premium fintech */
+html.lk-fin{--r:20px;--pad:22px;--gap:14px;--a:#0f8f6a;--a2:#0f8f6a;--bg:#f3f4f6;--g:#fff;--g2:#fff;--gb:rgba(15,23,42,.06);--gs:rgba(15,23,42,.10);--line:rgba(15,23,42,.08);--field:#f3f4f6;--mut:#6b7280;--icon:#0f172a}
+html.dark.lk-fin{--bg:#0b0d10;--g:#14171c;--g2:#14171c;--gb:rgba(255,255,255,.06);--gs:rgba(0,0,0,.5);--line:rgba(255,255,255,.07);--field:#0f1215;--mut:#8b93a1;--a:#3ddc97;--a2:#3ddc97;--on:#04140c;--icon:#e8ecf2}
+html.lk-fin body:before{background:none}
+html.lk-fin .glass,html.lk-fin .mbox,html.lk-fin #bnav{-webkit-backdrop-filter:none;backdrop-filter:none}
+html.lk-fin .glass{box-shadow:none;background:var(--g);border:1px solid var(--gb)}
+html.lk-fin .nav{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0}
+html.lk-fin .datebar .in{padding:4px 18px 12px;font-size:12.5px;font-weight:600}
+html.lk-fin .datebar #d-hijri{color:var(--mut)}
+html.lk-fin .ib{background:var(--g);border:1px solid var(--gb);border-radius:12px;box-shadow:none}
+html.lk-fin .ib:hover{color:var(--tx);border-color:var(--gb);transform:none}
+html.lk-fin .ico{background:var(--field);border:0;box-shadow:none;border-radius:12px}
+html.lk-fin .ph h2{font-size:17px;font-weight:700;letter-spacing:-.2px}
+html.lk-fin .ph h2 small{color:var(--mut)}
+html.lk-fin label{font-size:12px;font-weight:600;color:var(--mut);margin:16px 0 7px}
+html.lk-fin input,html.lk-fin select,html.lk-fin .pickfield{background:var(--field);border:1px solid transparent;border-radius:14px;height:52px;font-weight:600}
+html.lk-fin input:focus{border-color:var(--a);box-shadow:none}
+html.lk-fin .btn.p{background:var(--a);color:var(--on);box-shadow:none;height:54px;border-radius:16px;font-weight:700}
+html.lk-fin:not(.dark) .btn.p{color:#fff}
+html.lk-fin .kpi{padding:18px 16px;box-shadow:none}
+html.lk-fin .kpi span{font-size:12px;font-weight:600}
+html.lk-fin .kpi span .ii{display:none}
+html.lk-fin .kpi b{font-size:26px;font-weight:700;margin-top:8px;letter-spacing:-.5px}
+html.lk-fin .kpi.net{background:var(--a);border-color:transparent}
+html.lk-fin .kpi.net span,html.lk-fin .kpi.net b{color:var(--on)}
+html.lk-fin:not(.dark) .kpi.net span,html.lk-fin:not(.dark) .kpi.net b{color:#fff}
+html.lk-fin .kpi.exp b{color:var(--ex)}
+html.lk-fin th{font-size:11.5px;font-weight:600;border-bottom:1px solid var(--line);text-transform:none;letter-spacing:.2px}
+html.lk-fin td{height:60px;border-bottom:1px solid var(--line)}
+html.lk-fin td.num{font-weight:600}
+html.lk-fin .tile,html.lk-fin .iconpick button,html.lk-fin .seg button,html.lk-fin .chip{background:var(--field);border:1px solid transparent;border-radius:14px}
+html.lk-fin .tile.on,html.lk-fin .seg button.on,html.lk-fin .chip.on,html.lk-fin .iconpick button.on{background:var(--g);border-color:var(--a);box-shadow:none;color:var(--tx)}
+html.lk-fin .chip.on{color:var(--tx)}
+html.lk-fin .tabs{background:var(--field);border-radius:14px}
+html.lk-fin .tabs button.on{background:var(--g);box-shadow:none;border:1px solid var(--gb);color:var(--tx)}
+html.lk-fin .mbox{background:var(--bg);border:0;border-radius:28px;box-shadow:0 30px 80px -30px rgba(0,0,0,.5)}
+html.lk-fin #bnav{background:var(--g);border:1px solid var(--gb);box-shadow:0 10px 30px -12px rgba(0,0,0,.35)}
+html.lk-fin #bnav .lensf{background:var(--field);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-color:transparent}
+html.lk-fin .mbox{background:var(--g)}
+html.lk-fin .mbox input,html.lk-fin .mbox select,html.lk-fin .mbox .pickfield{background:var(--field)}
+html.lk-fin .btn.p{background:var(--a)!important;background-image:none!important;box-shadow:none!important}
+html.lk-fin .ph h2,html.lk-fin .mbox h3,html.lk-fin .mbox .sec{color:var(--tx)}
+/* B: dense professional dashboard */
+html.lk-pro{--r:10px;--pad:14px;--gap:10px;--a:#4f6df5;--a2:#4f6df5;--bg:#f7f7f8;--g:#fff;--g2:#fff;--gb:#e4e4e7;--gs:rgba(0,0,0,.06);--line:#ececef;--field:#fff;--mut:#71717a;--tx:#18181b;--icon:#52525b}
+html.dark.lk-pro{--bg:#09090b;--tx:#fafafa;--g:#111113;--g2:#111113;--gb:#27272a;--gs:rgba(0,0,0,.5);--line:#1f1f23;--field:#09090b;--mut:#a1a1aa;--a:#7b8cff;--a2:#7b8cff;--on:#0b0b14;--icon:#a1a1aa}
+html.lk-pro body:before{background:none}
+html.lk-pro body{font-size:14px}
+html.lk-pro .glass,html.lk-pro .mbox,html.lk-pro #bnav{-webkit-backdrop-filter:none;backdrop-filter:none}
+html.lk-pro .glass{box-shadow:none;border:1px solid var(--gb);background:var(--g)}
+html.lk-pro .nav{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.lk-pro .nav .in{height:52px}
+html.lk-pro .brand img{height:26px}
+html.lk-pro .datebar .in{padding:6px 18px;font-size:12px;border-bottom:1px solid var(--line);justify-content:space-between;gap:4px 10px}
+html.lk-pro .datebar #d-hijri{color:var(--mut)}
+html.lk-pro .ib{height:34px;min-width:34px;border-radius:8px;background:var(--g);border:1px solid var(--gb);box-shadow:none;font-size:12.5px}
+html.lk-pro .ib:hover{transform:none;color:var(--tx)}
+html.lk-pro .ico{width:30px;height:30px;border-radius:8px;background:none;border:1px solid var(--gb);box-shadow:none}
+html.lk-pro .ico svg.i{width:16px;height:16px}
+html.lk-pro .ph{margin-bottom:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+html.lk-pro .ph h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--mut)}
+html.lk-pro .ph h2 .ii{display:none}
+html.lk-pro label{font-size:11.5px;font-weight:600;color:var(--mut);margin:10px 0 4px}
+html.lk-pro input,html.lk-pro select,html.lk-pro .pickfield{height:40px;padding:0 12px;border-radius:8px;background:var(--field);border:1px solid var(--gb);font-size:14px}
+html.lk-pro input:focus{border-color:var(--a);box-shadow:0 0 0 2px color-mix(in srgb,var(--a) 25%,transparent)}
+html.lk-pro .btn{border-radius:8px;height:40px;padding:0 16px;font-size:14px}
+html.lk-pro .btn.p{background:var(--a);color:var(--on);box-shadow:none;font-weight:700}
+html.lk-pro:not(.dark) .btn.p{color:#fff}
+html.lk-pro .kpis{gap:0;border:1px solid var(--gb);border-radius:10px;background:var(--g);overflow:hidden}
+html.lk-pro .kpi{border:0;border-radius:0;box-shadow:none;background:none;text-align:start;padding:12px 14px;border-bottom:1px solid var(--line)}
+html.lk-pro .kpi:nth-child(odd){border-inline-end:1px solid var(--line)}
+html.lk-pro .kpi:nth-child(n+3){border-bottom:0}
+html.lk-pro .kpi span{justify-content:flex-start;font-size:11.5px;font-weight:600}
+html.lk-pro .kpi span .ii{display:none}
+html.lk-pro .kpi b{text-align:start;font-size:21px;font-weight:600;margin-top:2px;font-feature-settings:"tnum"}
+html.lk-pro .kpi.net{background:none}
+html.lk-pro .kpi.net b{color:var(--a)}
+html.lk-pro th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;height:30px;background:color-mix(in srgb,var(--mut) 6%,transparent)}
+html.lk-pro td{height:44px;font-size:13.5px;border-bottom:1px solid var(--line)}
+html.lk-pro td.num{font-weight:600;font-feature-settings:"tnum"}
+html.lk-pro .tile,html.lk-pro .iconpick button,html.lk-pro .seg button,html.lk-pro .chip{border-radius:8px;background:var(--g);border:1px solid var(--gb);box-shadow:none}
+html.lk-pro .tile.on,html.lk-pro .seg button.on,html.lk-pro .chip.on,html.lk-pro .iconpick button.on{background:color-mix(in srgb,var(--a) 10%,var(--g));border-color:var(--a);box-shadow:none;color:var(--tx)}
+html.lk-pro .chip.on{color:var(--tx)}
+html.lk-pro .tabs{background:none;border-bottom:1px solid var(--line);border-radius:0;padding:0;gap:14px}
+html.lk-pro .tabs button{border-radius:0;padding:10px 4px;flex:none;border-bottom:2px solid transparent}
+html.lk-pro .tabs button.on{background:none;box-shadow:none;border-bottom-color:var(--a);color:var(--tx)}
+html.lk-pro .mbox{border-radius:14px;background:var(--bg);border:1px solid var(--gb);padding:16px}
+html.lk-pro #bnav{height:58px;border-radius:14px;background:var(--g);border:1px solid var(--gb);box-shadow:0 8px 24px -12px rgba(0,0,0,.4)}
+html.lk-pro #bnav .lensf{border-radius:10px;background:color-mix(in srgb,var(--a) 12%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-color:transparent}
+html.lk-pro .btn.p{background:var(--a)!important;background-image:none!important;box-shadow:none!important}
+html.lk-pro .tabs{flex-wrap:wrap;overflow:visible;gap:2px 14px}
+html.lk-pro .tabs button{flex:none;padding:8px 2px}
+html.lk-fin .tabs button,html.lk-fin .tabs{scrollbar-width:none}
+html.lk-fin,html.lk-pro{--b1:transparent;--b2:transparent;--b3:transparent}
+html.lk-fin .tabs{flex-wrap:wrap;overflow:visible}
+html.lk-fin .tabs button{flex:1 1 28%}
+html.lk-pro .tabs button.on{border:0;border-bottom:2px solid var(--a);outline:0;box-shadow:none;border-radius:0}
 </style>
 </head>
 <body>
@@ -1186,7 +1284,7 @@ function cur(){return PREFS.currency||(LANG==='ar'?'ج.م':'EGP')}
 function applyPrefs(){
   applyBlockOrder();
   var a=ACCENTS[PREFS.accent]||ACCENTS.teal, dark=document.documentElement.classList.contains('dark'), r=document.documentElement.style;
-  var LK=PREFS.look||'glass';['aurora','gold','clean','supa','soft','bold','paper','ios'].forEach(function(k){document.documentElement.classList.toggle('lk-'+k,LK===k)});
+  var LK=PREFS.look||'glass';['aurora','gold','clean','supa','soft','bold','paper','ios','fin','pro'].forEach(function(k){document.documentElement.classList.toggle('lk-'+k,LK===k)});
   if(LK==='glass'){r.setProperty('--a',dark?a[0]:a[2]);r.setProperty('--a2',dark?a[1]:a[3])}else{r.removeProperty('--a');r.removeProperty('--a2')}
   r.setProperty('--gm',(1.5-1.45*(PREFS.glass==null?65:PREFS.glass)/100).toFixed(3));
   document.documentElement.classList.toggle('compact',PREFS.density==='compact');
@@ -1478,7 +1576,7 @@ function renderSettings(){
   }).join('');
   document.getElementById('s-defbranch').innerHTML=BRANCHES.map(function(b){return '<option value="'+b[0]+'"'+(PREFS.defaultBranch===b[0]?' selected':'')+'>'+esc(ar?b[1]:b[2])+'</option>'}).join('');
   renderCatList();renderIconPick();renderCashRules();renderOrder();
-  var LKS=[['glass',ar?'زجاج':'Glass','linear-gradient(135deg,#5eead4,#818cf8)'],['aurora',ar?'أورورا':'Aurora','linear-gradient(135deg,#7c3aed,#ec4899)'],['gold',ar?'ذهبي':'Gold','linear-gradient(135deg,#e7c06a,#7a5a0a)'],['clean',ar?'نقي':'Clean','linear-gradient(135deg,#2563eb,#06b6d4)'],['supa','Supabase','linear-gradient(135deg,#1f1f1f 55%,#3ecf8e 56%)'],['soft',ar?'ناعم':'Soft','linear-gradient(135deg,#fff,#cfd5e1)'],['bold',ar?'جريء':'Bold','linear-gradient(135deg,#ffd60a 50%,#111 51%)'],['paper',ar?'ورقي':'Paper','linear-gradient(135deg,#f4eee0 55%,#1e3a8a 56%)'],['ios',ar?'آيفون':'iOS','linear-gradient(135deg,#f2f2f7 50%,#007aff 51%)']];
+  var LKS=[['glass',ar?'زجاج':'Glass','linear-gradient(135deg,#5eead4,#818cf8)'],['aurora',ar?'أورورا':'Aurora','linear-gradient(135deg,#7c3aed,#ec4899)'],['gold',ar?'ذهبي':'Gold','linear-gradient(135deg,#e7c06a,#7a5a0a)'],['clean',ar?'نقي':'Clean','linear-gradient(135deg,#2563eb,#06b6d4)'],['supa','Supabase','linear-gradient(135deg,#1f1f1f 55%,#3ecf8e 56%)'],['soft',ar?'ناعم':'Soft','linear-gradient(135deg,#fff,#cfd5e1)'],['bold',ar?'جريء':'Bold','linear-gradient(135deg,#ffd60a 50%,#111 51%)'],['paper',ar?'ورقي':'Paper','linear-gradient(135deg,#f4eee0 55%,#1e3a8a 56%)'],['ios',ar?'آيفون':'iOS','linear-gradient(135deg,#f2f2f7 50%,#007aff 51%)'],['fin',ar?'بسيط فخم':'Minimal','linear-gradient(135deg,#f3f4f6 50%,#0f8f6a 51%)'],['pro',ar?'لوحة بيانات':'Dashboard','linear-gradient(135deg,#09090b 50%,#7b8cff 51%)']];
   document.getElementById('s-look').innerHTML=LKS.map(function(x){return '<button class="'+((PREFS.look||'glass')===x[0]?'on':'')+'" onclick="setLook(\''+x[0]+'\')"><i style="background:'+x[2]+'"></i>'+x[1]+'</button>'}).join('');
   var gv=PREFS.glass==null?65:PREFS.glass;document.getElementById('s-glass').value=gv;document.getElementById('gl-v').textContent=gv+'%';
   var ac=(PREFS.look||'glass')==='glass';document.getElementById('s-accent').style.display=ac?'':'none';document.getElementById('s-accent-l').style.display=ac?'':'none';
