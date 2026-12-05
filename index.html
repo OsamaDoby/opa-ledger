@@ -171,6 +171,7 @@ tbody tr.rowlink{cursor:pointer}
 .ayah-panel{text-align:center}
 .basmala,.sadaqa{font-family:'Amiri Quran',Cairo,serif;color:var(--a);font-weight:700}
 .basmala{font-size:19px;margin-bottom:6px}.sadaqa{font-size:16px;margin-top:6px}
+.ayah,.ayah-ref{transition:opacity .26s ease}
 .ayah{font-family:'Amiri Quran',Cairo,serif;font-size:21px;line-height:2.1}
 .ayah-ref{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-top:2px}
 .prayers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -1058,6 +1059,9 @@ html.lk-pro .tabs button.on{border:0;border-bottom:2px solid var(--a);outline:0;
     </div>
 
     <div class="tabp" id="tab-show">
+      <label data-ar="الآية المعروضة" data-en="Displayed verse" style="margin-top:0">الآية المعروضة</label>
+      <select id="s-verse" onchange="setPref('verse',this.value)"></select>
+      <div style="height:6px"></div>
       <div id="s-toggles"></div>
     </div>
   </div>
@@ -1391,8 +1395,45 @@ function renderPrayers(){
     var shown=PREFS.hour24?(String(hh).padStart(2,'0')+':'+mm):(h12+':'+mm+suf);
     return '<div class="pr'+(i===nx?' next':'')+'"><b class="num">'+shown+'</b><span>'+(LANG==='ar'?p[0]:p[1])+'</span>'+(i===nx?'<br><span class="nx">'+(LANG==='ar'?'القادمة':'NEXT')+'</span>':'')+'</div>'
   }).join('');
+  renderVerse();
 }
 
+
+/* ---------- verse: pick one or auto-rotate with each prayer ---------- */
+var VERSES=[{"id": "v1", "ar": "﴿وَمَن يَتَّقِ ٱللَّهَ يَجْعَل لَّهُۥ مَخْرَجًۭا ۝ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ﴾", "en": "“And whoever is mindful of Allah, He will make a way out for them, and provide for them from sources they could never imagine.”", "ra": "سورة الطلاق ٢–٣", "re": "At-Talaq 65:2–3"}, {"id": "v2", "ar": "﴿وَمَا مِن دَآبَّةٍۢ فِى ٱلْأَرْضِ إِلَّا عَلَى ٱللَّهِ رِزْقُهَا وَيَعْلَمُ مُسْتَقَرَّهَا وَمُسْتَوْدَعَهَا ۚ كُلٌّۭ فِى كِتَٰبٍۢ مُّبِينٍۢ﴾", "en": "﴿وَمَا مِن دَآبَّةٍۢ فِى ٱلْأَرْضِ إِلَّا عَلَى ٱللَّهِ رِزْقُهَا وَيَعْلَمُ مُسْتَقَرَّهَا وَمُسْتَوْدَعَهَا ۚ كُلٌّۭ فِى كِتَٰبٍۢ مُّبِينٍۢ﴾", "ra": "سورة هود ٦", "re": "Hud 11:6"}, {"id": "v3", "ar": "﴿وَفِى ٱلسَّمَآءِ رِزْقُكُمْ وَمَا تُوعَدُونَ﴾", "en": "﴿وَفِى ٱلسَّمَآءِ رِزْقُكُمْ وَمَا تُوعَدُونَ﴾", "ra": "سورة الذاريات ٢٢", "re": "Adh-Dhariyat 51:22"}, {"id": "v4", "ar": "﴿إِنَّ ٱللَّهَ هُوَ ٱلرَّزَّاقُ ذُو ٱلْقُوَّةِ ٱلْمَتِينُ﴾", "en": "﴿إِنَّ ٱللَّهَ هُوَ ٱلرَّزَّاقُ ذُو ٱلْقُوَّةِ ٱلْمَتِينُ﴾", "ra": "سورة الذاريات ٥٨", "re": "Adh-Dhariyat 51:58"}, {"id": "v5", "ar": "﴿هُوَ ٱلَّذِى جَعَلَ لَكُمُ ٱلْأَرْضَ ذَلُولًۭا فَٱمْشُوا۟ فِى مَنَاكِبِهَا وَكُلُوا۟ مِن رِّزْقِهِۦ ۖ وَإِلَيْهِ ٱلنُّشُورُ﴾", "en": "﴿هُوَ ٱلَّذِى جَعَلَ لَكُمُ ٱلْأَرْضَ ذَلُولًۭا فَٱمْشُوا۟ فِى مَنَاكِبِهَا وَكُلُوا۟ مِن رِّزْقِهِۦ ۖ وَإِلَيْهِ ٱلنُّشُورُ﴾", "ra": "سورة الملك ١٥", "re": "Al-Mulk 67:15"}, {"id": "v6", "ar": "﴿فَإِذَا قُضِيَتِ ٱلصَّلَوٰةُ فَٱنتَشِرُوا۟ فِى ٱلْأَرْضِ وَٱبْتَغُوا۟ مِن فَضْلِ ٱللَّهِ وَٱذْكُرُوا۟ ٱللَّهَ كَثِيرًۭا لَّعَلَّكُمْ تُفْلِحُونَ﴾", "en": "﴿فَإِذَا قُضِيَتِ ٱلصَّلَوٰةُ فَٱنتَشِرُوا۟ فِى ٱلْأَرْضِ وَٱبْتَغُوا۟ مِن فَضْلِ ٱللَّهِ وَٱذْكُرُوا۟ ٱللَّهَ كَثِيرًۭا لَّعَلَّكُمْ تُفْلِحُونَ﴾", "ra": "سورة الجمعة ١٠", "re": "Al-Jumu'ah 62:10"}, {"id": "v7", "ar": "﴿وَأَن لَّيْسَ لِلْإِنسَٰنِ إِلَّا مَا سَعَىٰ ۝ وَأَنَّ سَعْيَهُۥ سَوْفَ يُرَىٰ﴾", "en": "﴿وَأَن لَّيْسَ لِلْإِنسَٰنِ إِلَّا مَا سَعَىٰ ۝ وَأَنَّ سَعْيَهُۥ سَوْفَ يُرَىٰ﴾", "ra": "سورة النجم ٣٩–٤٠", "re": "An-Najm 53:39–40"}, {"id": "v8", "ar": "﴿وَكَأَيِّن مِّن دَآبَّةٍۢ لَّا تَحْمِلُ رِزْقَهَا ٱللَّهُ يَرْزُقُهَا وَإِيَّاكُمْ ۚ وَهُوَ ٱلسَّمِيعُ ٱلْعَلِيمُ﴾", "en": "﴿وَكَأَيِّن مِّن دَآبَّةٍۢ لَّا تَحْمِلُ رِزْقَهَا ٱللَّهُ يَرْزُقُهَا وَإِيَّاكُمْ ۚ وَهُوَ ٱلسَّمِيعُ ٱلْعَلِيمُ﴾", "ra": "سورة العنكبوت ٦٠", "re": "Al-Ankabut 29:60"}, {"id": "v9", "ar": "﴿وَأْمُرْ أَهْلَكَ بِٱلصَّلَوٰةِ وَٱصْطَبِرْ عَلَيْهَا ۖ لَا نَسْـَٔلُكَ رِزْقًۭا ۖ نَّحْنُ نَرْزُقُكَ ۗ وَٱلْعَٰقِبَةُ لِلتَّقْوَىٰ﴾", "en": "﴿وَأْمُرْ أَهْلَكَ بِٱلصَّلَوٰةِ وَٱصْطَبِرْ عَلَيْهَا ۖ لَا نَسْـَٔلُكَ رِزْقًۭا ۖ نَّحْنُ نَرْزُقُكَ ۗ وَٱلْعَٰقِبَةُ لِلتَّقْوَىٰ﴾", "ra": "سورة طه ١٣٢", "re": "Ta-Ha 20:132"}, {"id": "v10", "ar": "﴿إِنَّ رَبَّكَ يَبْسُطُ ٱلرِّزْقَ لِمَن يَشَآءُ وَيَقْدِرُ ۚ إِنَّهُۥ كَانَ بِعِبَادِهِۦ خَبِيرًۢا بَصِيرًۭا﴾", "en": "﴿إِنَّ رَبَّكَ يَبْسُطُ ٱلرِّزْقَ لِمَن يَشَآءُ وَيَقْدِرُ ۚ إِنَّهُۥ كَانَ بِعِبَادِهِۦ خَبِيرًۢا بَصِيرًۭا﴾", "ra": "سورة الإسراء ٣٠", "re": "Al-Isra 17:30"}, {"id": "v11", "ar": "﴿قُلْ إِنَّ رَبِّى يَبْسُطُ ٱلرِّزْقَ لِمَن يَشَآءُ مِنْ عِبَادِهِۦ وَيَقْدِرُ لَهُۥ ۚ وَمَآ أَنفَقْتُم مِّن شَىْءٍۢ فَهُوَ يُخْلِفُهُۥ ۖ وَهُوَ خَيْرُ ٱلرَّٰزِقِينَ﴾", "en": "﴿قُلْ إِنَّ رَبِّى يَبْسُطُ ٱلرِّزْقَ لِمَن يَشَآءُ مِنْ عِبَادِهِۦ وَيَقْدِرُ لَهُۥ ۚ وَمَآ أَنفَقْتُم مِّن شَىْءٍۢ فَهُوَ يُخْلِفُهُۥ ۖ وَهُوَ خَيْرُ ٱلرَّٰزِقِينَ﴾", "ra": "سورة سبأ ٣٩", "re": "Saba 34:39"}, {"id": "v12", "ar": "﴿وَقُلِ ٱعْمَلُوا۟ فَسَيَرَى ٱللَّهُ عَمَلَكُمْ وَرَسُولُهُۥ وَٱلْمُؤْمِنُونَ﴾", "en": "﴿وَقُلِ ٱعْمَلُوا۟ فَسَيَرَى ٱللَّهُ عَمَلَكُمْ وَرَسُولُهُۥ وَٱلْمُؤْمِنُونَ﴾", "ra": "سورة التوبة ١٠٥ (جزء)", "re": "At-Tawbah 9:105 (part)"}, {"id": "v13", "ar": "﴿فَقُلْتُ ٱسْتَغْفِرُوا۟ رَبَّكُمْ إِنَّهُۥ كَانَ غَفَّارًۭا ۝ يُرْسِلِ ٱلسَّمَآءَ عَلَيْكُم مِّدْرَارًۭا ۝ وَيُمْدِدْكُم بِأَمْوَٰلٍۢ وَبَنِينَ وَيَجْعَل لَّكُمْ جَنَّٰتٍۢ وَيَجْعَل لَّكُمْ أَنْهَٰرًۭا﴾", "en": "﴿فَقُلْتُ ٱسْتَغْفِرُوا۟ رَبَّكُمْ إِنَّهُۥ كَانَ غَفَّارًۭا ۝ يُرْسِلِ ٱلسَّمَآءَ عَلَيْكُم مِّدْرَارًۭا ۝ وَيُمْدِدْكُم بِأَمْوَٰلٍۢ وَبَنِينَ وَيَجْعَل لَّكُمْ جَنَّٰتٍۢ وَيَجْعَل لَّكُمْ أَنْهَٰرًۭا﴾", "ra": "سورة نوح ١٠–١٢", "re": "Nuh 71:10–12"}];
+var VK=null;
+function verseDayNum(d){return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)}
+function verseAutoIndex(){
+  var P=PRAYERS||[['','','04:58'],['','','06:24'],['','','11:44'],['','','14:47'],['','','17:03'],['','','18:18']];
+  var now=new Date(),mins=now.getHours()*60+now.getMinutes(),idx=[0,2,3,4,5],cur=-1,day=new Date(now);
+  for(var k=0;k<idx.length;k++){var t=(P[idx[k]][2]||'').split(':');if(t.length<2)continue;if(mins>=(+t[0])*60+(+t[1]))cur=k}
+  if(cur<0){cur=4;day.setDate(day.getDate()-1)}
+  return (((verseDayNum(day)*5+cur)%VERSES.length)+VERSES.length)%VERSES.length;
+}
+function currentVerse(){
+  var p=PREFS.verse;
+  if(p==='auto')return VERSES[verseAutoIndex()];
+  for(var i=0;i<VERSES.length;i++)if(VERSES[i].id===p)return VERSES[i];
+  return VERSES[0];
+}
+function renderVerse(){
+  var a=document.querySelector('#verse-panel .ayah'),r=document.querySelector('#verse-panel .ayah-ref');if(!a||!r)return;
+  var v=currentVerse();if(VK===v.id)return;
+  var first=VK===null;VK=v.id;
+  var put=function(){a.setAttribute('data-ar',v.ar);a.setAttribute('data-en',v.en);r.setAttribute('data-ar',v.ra);r.setAttribute('data-en',v.re);
+    a.innerHTML=LANG==='ar'?v.ar:v.en;r.innerHTML=LANG==='ar'?v.ra:v.re};
+  if(first){put();return}
+  a.style.opacity=0;r.style.opacity=0;
+  setTimeout(function(){put();a.style.opacity=1;r.style.opacity=1},260);
+}
+function fillVerseSel(){
+  var s=document.getElementById('s-verse');if(!s)return;var ar=LANG==='ar';
+  var sel=PREFS.verse||'v1';
+  s.innerHTML='<option value="auto"'+(sel==='auto'?' selected':'')+'>'+(ar?'تلقائي (يتغير مع كل صلاة)':'Auto (changes with each prayer)')+'</option>'+VERSES.map(function(v){
+    var t=(v.ar.replace(/[﴿﴾]/g,'').split(' ').slice(0,4).join(' '));
+    return '<option value="'+v.id+'"'+(sel===v.id?' selected':'')+'>'+(ar?v.ra:v.re)+' — '+t+'…</option>'}).join('');
+}
+setInterval(renderVerse,30000);
 /* ---------- state ---------- */
 var dayDate=new Date();
 var viewMonth=new Date(); viewMonth.setDate(1);
@@ -1587,6 +1628,7 @@ function renderSettings(){
   document.getElementById('s-density').innerHTML=[['comfortable',ar?'مريح':'Comfortable'],['compact',ar?'مضغوط':'Compact']].map(function(x){return '<button class="'+(PREFS.density===x[0]?'on':'')+'" onclick="setPref(\'density\',\''+x[0]+'\');renderSettings()">'+x[1]+'</button>'}).join('');
   document.getElementById('s-lang').innerHTML=[['ar','العربية'],['en','English']].map(function(x){return '<button class="'+(LANG===x[0]?'on':'')+'" onclick="setLang(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');
   var tg=[['showVerse',ar?'عرض الآية':'Show the verse'],['showPrayers',ar?'عرض مواقيت الصلاة':'Show prayer times'],['showHijri',ar?'عرض التاريخ الهجري':'Show Hijri date'],['hour24',ar?'نظام 24 ساعة':'24-hour time'],['showCancelled',ar?'عرض العمليات الملغاة':'Show cancelled entries']];
+  fillVerseSel();
   document.getElementById('s-toggles').innerHTML=tg.map(function(x){var on=x[0]==='hour24'?!!PREFS.hour24:PREFS[x[0]]!==false;return '<div class="srow"><div class="nm"><b>'+x[1]+'</b></div><button class="tgl'+(on?' on':'')+'" onclick="setPref(\''+x[0]+'\','+(!on)+');renderSettings()"></button></div>'}).join('');
 }
 function renderCatList(){
