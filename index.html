@@ -821,37 +821,56 @@ html[dir=ltr] #utoast .ut-bar{transform-origin:left}
    Every geometry rule carries !important: the look themes (html.lk-*) style #bnav with
    two-class selectors that would otherwise re-centre, stretch or re-anchor the rail. */
 @media(min-width:1000px){
-  :root{--rail:clamp(84px,6.2vw,104px);--railpad:calc(var(--rail) + 26px)}
+  :root{--rail:84px;--railpad:110px;--headH:58px;--railgap:14px}
+  @supports (width:clamp(1px,1vw,2px)){
+    :root{--rail:clamp(84px,6.2vw,104px);--railpad:calc(clamp(84px,6.2vw,104px) + 26px)}
+  }
+  /* the Pro look runs a shorter header; keep its height and the rail inset in sync */
+  html.lk-pro{--headH:52px}
 
-  body{padding-bottom:0}
-
-  /* Reserve the rail's lane by padding the content wrappers themselves, on the same
-     selectors that already widen the page, so the inset cannot be lost to a wrapper. */
-  .nav>.in,.datebar>.in,section>.in{max-width:none!important;
-    padding-left:22px!important;padding-right:var(--railpad)!important}
+  /* Reserve the rail's lane on body itself. Every in-flow box on the page sits inside
+     body, so the gutter holds whatever wrappers the app renders, whatever a look theme
+     rebuilds, and whether or not the rail is drawn at all. The fixed rail ignores body
+     padding, so the two boxes cannot end up sharing pixels. */
+  body{padding-bottom:0;padding-right:110px!important;
+    padding-right:var(--railpad)!important}
+  .nav>.in,.datebar>.in,section>.in{max-width:none!important;padding-left:22px!important}
+  .nav{margin-right:-110px!important;padding-right:110px!important;
+    margin-right:calc(-1 * var(--railpad))!important;padding-right:var(--railpad)!important}
 
   /* --- rail: the existing bottom bar, turned vertical --- */
+  /* The rail starts below the header, never level with it. --headH is the header height
+     this block pins on .nav>.in, so the two can never drift apart: the rail's top edge is
+     always header + gap, and the rail can never grow up into the header strip. */
   #bnav{position:fixed!important;inset:auto!important;
-    top:14px!important;bottom:14px!important;left:auto!important;right:14px!important;
+    top:calc(var(--headH) + var(--railgap))!important;bottom:auto!important;
+    max-height:calc(100vh - var(--headH) - var(--railgap) * 2)!important;
+    left:auto!important;right:14px!important;
     margin:0!important;transform:none!important;
     width:var(--rail)!important;height:auto!important;min-height:0!important;
     flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
-    gap:4px!important;padding:14px 8px!important;border-radius:24px!important;overflow:visible!important}
+    gap:4px!important;padding:14px 8px!important;border-radius:24px!important;
+    overflow-y:auto!important;overflow-x:hidden!important}
   #bnav .lens,#bnav .lensi{display:none!important}
   #bnav button{flex:none!important;flex-direction:column!important;align-items:center!important;
-    justify-content:center!important;gap:5px!important;height:auto!important;
-    padding:11px 2px!important;font-size:10.5px!important;border-radius:15px!important;
-    position:relative!important}
+    justify-content:center!important;gap:4px!important;height:auto!important;
+    padding:8px 2px!important;font-size:9.5px!important;line-height:1.15!important;
+    border-radius:15px!important;position:relative!important;text-align:center!important}
+  #bnav button>span{white-space:normal!important;display:block!important}
+  #bnav button[data-v="more"]{display:none!important}
   #bnav button svg.i{width:25px!important;height:25px!important}
   #bnav button.on{background:rgba(255,255,255,.06)!important;color:var(--tx)!important;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.08)!important}
   html:not(.dark) #bnav button.on{background:rgba(20,30,60,.06)!important}
-  #bnav button.on:after{content:"";position:absolute;right:-6px;left:auto!important;top:12px;
-    bottom:12px;width:3px;border-radius:3px;background:linear-gradient(var(--a),var(--a2))}
+  /* active marker sits inside the pill, clear of the rail's own border */
+  #bnav button.on:after{content:"";position:absolute;right:7px;left:auto!important;top:14px;
+    bottom:14px;width:3px;border-radius:3px;background:linear-gradient(var(--a),var(--a2))}
   #bnav button.on svg.i{color:var(--a)}
 
   /* --- top strip --- */
-  .nav>.in{height:58px}
+  /* the header keeps one fixed height and one line, so the rail inset above is exact
+     at any width and no theme or wrapped label can push it down */
+  .nav>.in{height:var(--headH)!important;flex-wrap:nowrap!important}
   section{padding:14px 0 28px}
   .vtabs{display:none!important}
 
@@ -863,11 +882,17 @@ html[dir=ltr] #utoast .ut-bar{transform-origin:left}
     gap:var(--gap)!important;align-items:start!important}
   #blocks>*{min-width:0!important;margin:0!important;align-self:start!important}
   /* 1 verse + prayer times, 2 add + today, 3 the four day cards, 4 monthly totals */
-  #blocks [data-blk="verse"]{grid-column:1/span 5!important;grid-row:1!important;align-self:stretch!important}
+  #blocks [data-blk="verse"]{grid-column:1/span 5!important;grid-row:1!important;align-self:stretch!important;
+    display:flex!important;flex-direction:column!important;justify-content:center!important}
   #blocks [data-blk="prayers"]{grid-column:6/span 7!important;grid-row:1!important}
   #blocks [data-blk="entry"]{grid-column:1/span 5!important;grid-row:2!important}
   #blocks [data-blk="list"]{grid-column:6/span 7!important;grid-row:2!important}
   #blocks [data-blk="kpis"]{grid-column:1/-1!important;grid-row:3!important}
+  #blocks [data-blk="entry"],#blocks [data-blk="list"],
+  #blocks [data-blk="month"],#blocks [data-blk="profits"]{align-self:stretch!important}
+  #blocks [data-blk="list"],#blocks [data-blk="profits"]{display:flex!important;flex-direction:column!important}
+  #blocks [data-blk="list"] .empty{margin-top:auto;margin-bottom:auto}
+  #blocks [data-blk="profits"] .empty{flex:1;display:flex;align-items:center;justify-content:center}
   #blocks [data-blk="month"]{grid-column:1/span 7!important;grid-row:4!important}
   #blocks [data-blk="profits"]{grid-column:8/span 5!important;grid-row:4!important}
 
@@ -876,19 +901,28 @@ html[dir=ltr] #utoast .ut-bar{transform-origin:left}
   .head.vw[data-v~="daily"] .brline{font-size:15px}
 
   /* prayer times: three across on a wide screen, so the hero row stays short */
-  #blocks [data-blk="prayers"] .prayers{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px}
+  #blocks [data-blk="prayers"] .prayers{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+  #blocks [data-blk="prayers"] .pr{padding:6px 4px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:1px}
+  #blocks [data-blk="prayers"] .pr b{font-size:14px;line-height:1.3}
+  #blocks [data-blk="prayers"] .pr span{font-size:11px;line-height:1.3}
+  #blocks [data-blk="prayers"] .pr{position:relative}
+  #blocks [data-blk="prayers"] .pr br{display:none}
+  #blocks [data-blk="prayers"] .pr .nx{position:absolute;top:4px;left:4px;margin:0;
+    font-size:8.5px;padding:0 6px;line-height:1.5}
 
   /* entry form: tighter rhythm so the panel stops towering over the table */
-  #blocks [data-blk="entry"]>label{margin:10px 0 5px}
+  #blocks [data-blk="entry"]>label{margin:7px 0 4px}
   #blocks [data-blk="entry"] .pickfield,
-  #blocks [data-blk="entry"] input:not([type=hidden]){height:46px}
-  #blocks [data-blk="entry"] .btn.p{margin-top:10px;height:50px}
+  #blocks [data-blk="entry"] input:not([type=hidden]){height:42px}
+  #blocks [data-blk="entry"] .btn.p{margin-top:8px;height:46px}
   #blocks [data-blk="entry"] .ph{margin-bottom:6px}
 
   /* month grid: cells size themselves, so a long label wraps instead of clipping */
-  #blocks [data-blk="month"] .cats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  #blocks [data-blk="month"] .cats{grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
   #blocks [data-blk="month"] .cat{height:auto;min-height:82px;align-items:center;
-    padding:9px;line-height:1.2}
+    padding:9px;line-height:1.2;min-width:0}
+  #blocks [data-blk="month"] .cat>*{min-width:0}
   #blocks [data-blk="month"] .cat .nm{font-size:10px;line-height:1.2;white-space:normal;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   #blocks [data-blk="month"] .cat b{font-size:14px}
@@ -903,13 +937,27 @@ html[dir=ltr] #utoast .ut-bar{transform-origin:left}
   .maincol>.glass.panel.vw{margin-bottom:var(--gap)}
 
   /* dialogs stay centred on the content, not on the window */
-  #moresheet{left:calc((100% - var(--railpad)) / 2)!important}
-  #utoast{left:calc((100% - var(--railpad)) / 2)!important}
+  #moresheet,#utoast{left:calc((100% - 110px) / 2)!important;
+    left:calc((100% - var(--railpad)) / 2)!important}
   .mbox{max-width:560px}
 
   /* motion: transform and opacity only */
   #bnav button{transition:background .2s ease,color .2s ease}
   #bnav button:active{transform:scale(.96)}
+}
+
+/* ===== phone: same bar, every destination, swipeable, no More =====
+   Applies only below the desktop breakpoint, so the wide layout is untouched. */
+@media(max-width:999px){
+  #bnav>button[data-v="more"]{display:none!important}
+  #bnav{justify-content:flex-start!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    scrollbar-width:none;-ms-overflow-style:none;
+    overscroll-behavior-x:contain;scroll-behavior:smooth}
+  #bnav::-webkit-scrollbar{display:none}
+  #bnav>button{flex:0 0 auto!important;min-width:68px!important;
+    padding-left:4px!important;padding-right:4px!important;font-size:10px!important}
+  #bnav>button>span{white-space:normal!important;line-height:1.15!important}
 }
 
 </style>
@@ -3438,5 +3486,72 @@ function fillQWallet(){var s=document.getElementById('q-wallet');if(!s)return;va
 <div id="moreov" onclick="closeMore()"></div>
 <div id="moresheet" class="glass"></div>
 <div id="toast"></div>
+<script id="nav-all-tabs">
+/* Every destination in the bar, no More. The app builds #bnav from BAR and routes
+   ana/search/cash through a More sheet; this puts all of them in the bar itself and
+   leaves nothing behind the sheet. Settings stays on the header button. */
+(function () {
+  var busy = false;
+
+  function fullSet() {
+    if (busy) return;
+    if (typeof BAR === 'undefined' || typeof VIEWS === 'undefined') return;
+    if (typeof viewList !== 'function') return;
+    busy = true;
+    try {
+      var list = viewList();
+      BAR.length = 0;
+      list.forEach(function (v) { BAR.push([v[0], v[1], v[2], v[3]]); });
+      if (typeof MORE_V !== 'undefined') MORE_V.length = 0;
+      window.barKey = function (v) { return v; };
+    } finally { busy = false; }
+  }
+
+  function scrollActive() {
+    var bn = document.getElementById('bnav');
+    if (!bn) return;
+    var on = bn.querySelector('button.on');
+    if (!on) return;
+    var b = bn.getBoundingClientRect(), o = on.getBoundingClientRect(), pad = 12;
+    /* works in both directions: only nudge far enough to make the active tab fully visible */
+    if (o.left < b.left + pad) bn.scrollLeft -= (b.left + pad - o.left);
+    else if (o.right > b.right - pad) bn.scrollLeft += (o.right - b.right + pad);
+  }
+
+  var _render = window.renderTabs;
+  if (typeof _render === 'function') {
+    window.renderTabs = function () {
+      fullSet();
+      var r = _render.apply(this, arguments);
+      scrollActive();
+      return r;
+    };
+  }
+
+  var _show = window.showView;
+  if (typeof _show === 'function') {
+    window.showView = function () {
+      var r = _show.apply(this, arguments);
+      setTimeout(scrollActive, 90);
+      return r;
+    };
+  }
+
+  function boot() {
+    if (typeof BAR === 'undefined') return;
+    fullSet();
+    if (typeof renderTabs === 'function') renderTabs();
+    if (typeof lensSync === 'function') { try { lensSync(true); } catch (e) {} }
+    scrollActive();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); });
+  } else { setTimeout(boot, 0); }
+  setTimeout(boot, 700);
+  setTimeout(boot, 1800);
+})();
+
+</script>
 </body>
 </html>
