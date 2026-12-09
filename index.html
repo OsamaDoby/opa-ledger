@@ -843,10 +843,12 @@ html[dir=ltr] #utoast .ut-bar{transform-origin:left}
      this block pins on .nav>.in, so the two can never drift apart: the rail's top edge is
      always header + gap, and the rail can never grow up into the header strip. */
   #bnav{position:fixed!important;inset:auto!important;
-    top:calc(var(--headH) + var(--railgap))!important;bottom:auto!important;
+    /* centred in the room below the header: top edge = centre of that room minus half the
+       rail, and max-height keeps that edge under the header on short screens */
+    top:calc(50% + var(--headH) / 2)!important;bottom:auto!important;
     max-height:calc(100vh - var(--headH) - var(--railgap) * 2)!important;
     left:auto!important;right:14px!important;
-    margin:0!important;transform:none!important;
+    margin:0!important;transform:translateY(-50%)!important;
     width:var(--rail)!important;height:auto!important;min-height:0!important;
     flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
     gap:4px!important;padding:14px 8px!important;border-radius:24px!important;
@@ -877,7 +879,9 @@ html[dir=ltr] #utoast .ut-bar{transform-origin:left}
   /* --- dashboard: two fluid columns, no snap --- */
   #layout{display:block!important;max-width:none!important}
   .maincol{width:100%!important;max-width:none!important}
-  #blocks{display:grid!important;
+  /* :not(.vhide) matters: the app hides a view by adding .vhide, and an ID selector here
+     would out-rank that class and leave the daily grid on screen under every other tab */
+  #blocks:not(.vhide){display:grid!important;
     grid-template-columns:repeat(12,minmax(0,1fr))!important;
     gap:var(--gap)!important;align-items:start!important}
   #blocks>*{min-width:0!important;margin:0!important;align-self:start!important}
@@ -947,17 +951,31 @@ html[dir=ltr] #utoast .ut-bar{transform-origin:left}
 }
 
 /* ===== phone: same bar, every destination, swipeable, no More =====
-   Applies only below the desktop breakpoint, so the wide layout is untouched. */
+   A compact strip of equal-width items. The app's sliding lens is off here: with seven
+   narrow items it turns into an oversized circle over its neighbours, so the active
+   item carries its own pill instead. */
 @media(max-width:999px){
-  #bnav>button[data-v="more"]{display:none!important}
-  #bnav{justify-content:flex-start!important;
+  #bnav{height:64px!important;padding:4px!important;border-radius:20px!important;
+    gap:0!important;justify-content:flex-start!important;
+    background:var(--bg)!important;border:1px solid var(--line)!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    box-shadow:0 12px 28px -16px rgba(0,0,0,.55)!important;
     overflow-x:auto!important;overflow-y:hidden!important;
     scrollbar-width:none;-ms-overflow-style:none;
     overscroll-behavior-x:contain;scroll-behavior:smooth}
   #bnav::-webkit-scrollbar{display:none}
-  #bnav>button{flex:0 0 auto!important;min-width:68px!important;
-    padding-left:4px!important;padding-right:4px!important;font-size:10px!important}
-  #bnav>button>span{white-space:normal!important;line-height:1.15!important}
+  #bnav .lens,#bnav .lensi{display:none!important}
+  #bnav>button{flex:0 0 64px!important;min-width:0!important;height:100%!important;
+    padding:0 3px!important;gap:3px!important;border-radius:16px!important;
+    color:var(--mut)!important;background:none!important;box-shadow:none!important}
+  #bnav>button svg.i{width:20px!important;height:20px!important}
+  #bnav>button>span{display:-webkit-box!important;white-space:normal!important;
+    -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    font-size:9px!important;line-height:1.15!important;max-width:100%!important}
+  #bnav>button.on{color:var(--a)!important;
+    background:color-mix(in srgb,var(--a) 15%,transparent)!important;
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a) 45%,transparent)!important}
+  #bnav>button[data-v="more"]{display:none!important}
 }
 
 </style>
@@ -3487,9 +3505,10 @@ function fillQWallet(){var s=document.getElementById('q-wallet');if(!s)return;va
 <div id="moresheet" class="glass"></div>
 <div id="toast"></div>
 <script id="nav-all-tabs">
-/* Every destination in the bar, no More. The app builds #bnav from BAR and routes
-   ana/search/cash through a More sheet; this puts all of them in the bar itself and
-   leaves nothing behind the sheet. Settings stays on the header button. */
+/* Every destination in the bar, no More, and the active pill always on the tab you are on.
+   The app builds #bnav from BAR and routes ana/search/cash through a More sheet; this puts
+   all of them in the bar itself, leaves nothing behind the sheet, and re-applies the active
+   state after any re-render so the highlight can never land on the wrong item. */
 (function () {
   var busy = false;
 
@@ -3507,23 +3526,40 @@ function fillQWallet(){var s=document.getElementById('q-wallet');if(!s)return;va
     } finally { busy = false; }
   }
 
+  function currentView() {
+    try { return typeof VIEW !== 'undefined' ? VIEW : null; } catch (e) { return null; }
+  }
+
+  /* own the highlight: exactly one button on, and it is the current view */
+  function syncActive() {
+    var bn = document.getElementById('bnav');
+    if (!bn) return;
+    var v = currentView();
+    Array.prototype.forEach.call(bn.children, function (b) {
+      if (b.tagName !== 'BUTTON') return;
+      b.classList.toggle('on', b.getAttribute('data-v') === v);
+    });
+  }
+
   function scrollActive() {
     var bn = document.getElementById('bnav');
     if (!bn) return;
     var on = bn.querySelector('button.on');
     if (!on) return;
     var b = bn.getBoundingClientRect(), o = on.getBoundingClientRect(), pad = 12;
-    /* works in both directions: only nudge far enough to make the active tab fully visible */
+    /* works in both directions: nudge just far enough to make the active tab fully visible */
     if (o.left < b.left + pad) bn.scrollLeft -= (b.left + pad - o.left);
     else if (o.right > b.right - pad) bn.scrollLeft += (o.right - b.right + pad);
   }
+
+  function refresh() { syncActive(); scrollActive(); }
 
   var _render = window.renderTabs;
   if (typeof _render === 'function') {
     window.renderTabs = function () {
       fullSet();
       var r = _render.apply(this, arguments);
-      scrollActive();
+      refresh();
       return r;
     };
   }
@@ -3532,17 +3568,28 @@ function fillQWallet(){var s=document.getElementById('q-wallet');if(!s)return;va
   if (typeof _show === 'function') {
     window.showView = function () {
       var r = _show.apply(this, arguments);
-      setTimeout(scrollActive, 90);
+      refresh();
+      setTimeout(refresh, 120);
+      setTimeout(refresh, 420);
       return r;
     };
   }
+
+  /* the bar can be rebuilt or re-laid-out at any time (rotation, resize, theme switch),
+     so the highlight is re-applied on the layout signal itself, not on a timer */
+  window.addEventListener('resize', function () { refresh(); requestAnimationFrame(refresh); });
+  window.addEventListener('orientationchange', function () { setTimeout(refresh, 200); });
+  if (window.ResizeObserver) {
+    try { new ResizeObserver(function () { refresh(); }).observe(document.getElementById('bnav') || document.body); }
+    catch (e) {}
+  }
+  setInterval(refresh, 1000);
 
   function boot() {
     if (typeof BAR === 'undefined') return;
     fullSet();
     if (typeof renderTabs === 'function') renderTabs();
-    if (typeof lensSync === 'function') { try { lensSync(true); } catch (e) {} }
-    scrollActive();
+    refresh();
   }
 
   if (document.readyState === 'loading') {
