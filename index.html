@@ -213,6 +213,16 @@ tbody tr.rowlink{cursor:pointer}
 .kd.in{color:var(--a);border-color:color-mix(in srgb,var(--a) 35%,transparent)}
 .delb{background:none;border:1px solid color-mix(in srgb,var(--ex) 40%,transparent);color:var(--ex);border-radius:11px;width:36px;height:36px;cursor:pointer;display:grid;place-items:center}
 .delb:disabled{opacity:.25;cursor:default}
+.rmtag{font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mut);margin-inline-start:6px;vertical-align:middle}
+.cat.rmx{opacity:.9}
+.dcopt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--field);color:var(--tx);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;margin:0 0 8px;line-height:1.5}
+.dcopt.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 10%,transparent)}
+.dcopt .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--mut);flex:0 0 auto;margin-top:2px;position:relative}
+.dcopt.on .dot{border-color:var(--a)}
+.dcopt.on .dot:after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--a)}
+.dcopt small{display:block;font-weight:600;color:var(--mut);font-size:12px;margin-top:3px}
+.dcsel{margin:0 0 12px}
+#delcat-ov .btn:disabled{opacity:.45;cursor:default}
 .grip{background:none;border:0;color:var(--mut);width:44px;height:44px;border-radius:12px;display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;flex:none}.grip svg.i{width:22px;height:22px}.grip:active{cursor:grabbing}
 .ordrow.dragging{position:relative;z-index:5;background:color-mix(in srgb,var(--bg) 92%,var(--a));border:1px solid var(--a);border-radius:14px;box-shadow:0 14px 30px -12px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.ordrow.dragging .grip{cursor:grabbing;color:var(--a)}
 .iconpick{display:flex;flex-wrap:wrap;gap:8px}
@@ -1294,6 +1304,17 @@ html[dir=ltr] #utoast .ut-bar{transform-origin:left}
   </div>
 </div>
 
+<!-- delete category -->
+<div class="ov" id="delcat-ov" style="z-index:70" onclick="if(event.target===this)closeDelCat()">
+  <div class="mbox" style="max-width:430px;height:auto;max-height:88vh">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h2 style="font-size:17px;margin:0;font-weight:900" id="dc-title"></h2>
+      <button class="ib" onclick="closeDelCat()"><span class="ii" data-i="x"></span></button>
+    </div>
+    <div id="dc-body"></div>
+  </div>
+</div>
+
 <!-- settings -->
 <div class="ov" id="modal" onclick="if(event.target===this)closeSettings()">
   <div class="mbox">
@@ -1325,7 +1346,7 @@ html[dir=ltr] #utoast .ut-bar{transform-origin:left}
     </div>
 
     <div class="tabp" id="tab-cats">
-      <p class="sub" data-ar="تقدر تغيّر اسم أي بند أو أيقونته من غير ما تمسحه. البنود المضافة بس هي اللي تتحذف." data-en="Any category can be renamed or get a new icon. Only categories you added can be deleted.">تقدر تغيّر اسم أي بند أو أيقونته من غير ما تمسحه. البنود المضافة بس هي اللي تتحذف.</p>
+      <p class="sub" data-ar="امسح أي بند أو ضيف بند جديد. أي تعديل هنا بيظهر على كل الأجهزة، والعمليات القديمة بتفضل زي ما هي." data-en="Delete any category or add a new one. Every change here shows on all devices, and old entries stay as they are.">امسح أي بند أو ضيف بند جديد. أي تعديل هنا بيظهر على كل الأجهزة، والعمليات القديمة بتفضل زي ما هي.</p>
       <div id="cat-list"></div>
       <div class="sec" data-ar="بند جديد" data-en="New category">بند جديد</div>
       <label style="margin-top:0" data-ar="اسم البند" data-en="Category name">اسم البند</label>
@@ -1514,7 +1535,8 @@ var ACCENTS={teal:['#5eead4','#818cf8','#0d9488','#4f46e5'],blue:['#60a5fa','#a7
 function rebuildTypes(){
   var o=PREFS.typeNames||{};
   var ic2=PREFS.typeIcons||{};
-  TYPES=DEFAULT_TYPES.map(function(t){var n=o[t[0]]||{};return [t[0],n.ar||t[1],n.en||t[2],ic2[t[0]]||t[3],t[4],0]}).concat(CUSTOM_TYPES);
+  var rm={};removedTypes().forEach(function(x){rm[x.id]=1});
+  TYPES=DEFAULT_TYPES.filter(function(t){return !rm[t[0]]}).map(function(t){var n=o[t[0]]||{};return [t[0],n.ar||t[1],n.en||t[2],ic2[t[0]]||t[3],t[4],0]}).concat(CUSTOM_TYPES.filter(function(t){return !rm[t[0]]}));
   var ord=PREFS.typeOrder;
   if(ord&&ord.length){TYPES=TYPES.map(function(t,i){var p=ord.indexOf(t[0]);return [p<0?1e6+i:p,t]}).sort(function(a,b){return a[0]-b[0]}).map(function(x){return x[1]})}
 }
@@ -1643,9 +1665,9 @@ var PRAYERS = null;
 function fmt(n){ return (+n||0).toLocaleString('en-US',{maximumFractionDigits:2}); }
 function allTypes(){ return TYPES; }
 function tFind(key){ return allTypes().find(function(x){return x[0]===key}); }
-function tName(key){ var t=tFind(key); return t?(LANG==='ar'?t[1]:t[2]):key; }
-function tIcon(key){ var t=tFind(key); return t?t[3]:'tag'; }
-function tKind(key){ var t=tFind(key); return t?t[4]:'in'; }
+function tName(key){ var t=tFind(key); if(t)return LANG==='ar'?t[1]:t[2]; var r=removedFind(key); return r?((LANG==='ar'?r.ar:r.en)||r.ar||key):key; }
+function tIcon(key){ var t=tFind(key); if(t)return t[3]; var r=removedFind(key); return (r&&r.icon)||'tag'; }
+function tKind(key){ var t=tFind(key); if(t)return t[4]; var r=removedFind(key); return (r&&r.kind)||'in'; }
 function bName(id){ var b=BRANCHES.find(function(x){return x[0]===id}); return b?(LANG==='ar'?b[1]:b[2]):id; }
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 function timeStr(d,loc){return d.toLocaleTimeString(loc,{hour:PREFS.hour24?'2-digit':'numeric',minute:'2-digit',hour12:!PREFS.hour24})}
@@ -1780,9 +1802,9 @@ function shiftMonth(d){viewMonth.setMonth(viewMonth.getMonth()+d);loadMonth()}
 /* type picker */
 function renderTypeTiles(){
   var sel=document.getElementById('f-type').value;
-  if(!tFind(sel))sel=allTypes()[0][0];
-  document.getElementById('f-type').value=sel;
   var list=allTypes();
+  if(!tFind(sel)){var rr=sel?removedFind(sel):null;if(rr){list=[[rr.id,rr.ar,rr.en||rr.ar,rr.icon||'tag',rr.kind==='ex'?'ex':'in',1]].concat(list)}else{sel=list[0][0]}}
+  document.getElementById('f-type').value=sel;
   document.getElementById('type-tiles').innerHTML=list.map(function(t){
     return '<button type="button" class="tile'+(t[4]==='ex'?' ex':'')+(t[0]===sel?' on':'')+'" role="option" aria-selected="'+(t[0]===sel?'true':'false')+'" onclick="selectType(\''+t[0]+'\')">'+tile(t[3],t[4]==='ex',true)+'<span>'+esc(LANG==='ar'?t[1]:t[2])+'</span></button>'
   }).join('');
@@ -1852,14 +1874,17 @@ function renderAll(){
   allTypes().forEach(function(t){stats[t[0]]={count:0,amount:0,comm:0}});
   ENTRIES.filter(function(e){return (e.branch||'main')===BRANCH&&e.status!=='cancelled'&&inMonth(e.created_at,viewMonth)}).forEach(function(e){var s=stats[e.type];if(!s){s=stats[e.type]={count:0,amount:0,comm:0}}s.count++;s.amount+=+e.amount;s.comm+=+e.commission});
   var mvol=0,mprof=0,mexp=0;
-  document.getElementById('cats').innerHTML=allTypes().map(function(t){
-    var s=stats[t[0]],ex=t[4]==='ex';
+  function catRow(t,ex,s,gone){
     if(ex){mexp+=s.amount}else{mvol+=s.amount;mprof+=s.comm}
     var detail=LANG==='ar'
       ? s.count+(ex?' مصروف':' عملية')+(ex?'':' · ربح '+fmt(s.comm))
       : s.count+(ex?' expenses':' entries')+(ex?'':' · profit '+fmt(s.comm));
-    return '<div class="cat">'+tile(t[3],ex)+'<div><span class="nm">'+esc(LANG==='ar'?t[1]:t[2])+'</span><b class="num'+(ex?' xc':'')+'">'+fmt(s.amount)+' <span style="font-size:12px;font-family:Cairo">'+esc(cu)+'</span></b><small>'+detail+'</small></div></div>'
-  }).join('');
+    var tag=gone?' <small class="rmtag">'+L('محذوف','removed')+'</small>':'';
+    return '<div class="cat'+(gone?' rmx':'')+'">'+tile(t[3],ex)+'<div><span class="nm">'+esc(LANG==='ar'?t[1]:t[2])+tag+'</span><b class="num'+(ex?' xc':'')+'">'+fmt(s.amount)+' <span style="font-size:12px;font-family:Cairo">'+esc(cu)+'</span></b><small>'+detail+'</small></div></div>';
+  }
+  var catsHtml=allTypes().map(function(t){return catRow(t,t[4]==='ex',stats[t[0]],false)}).join('');
+  catsHtml+=removedTypes().map(function(r){var s=stats[r.id];if(!s||!s.count)return '';return catRow([r.id,r.ar,r.en||r.ar,r.icon||'tag',r.kind==='ex'?'ex':'in',1],r.kind==='ex',s,true)}).join('');
+  document.getElementById('cats').innerHTML=catsHtml;
   setNum('m-vol',mvol);
   setNum('m-prof',mprof);
   setNum('m-exp',mexp);
@@ -1960,8 +1985,7 @@ function renderSettings(){
 function renderCatList(){
   var ar=LANG==='ar';
   document.getElementById('cat-list').innerHTML=allTypes().map(function(t,i){
-    var custom=t[5]===1;
-    return '<div class="srow"><button type="button" class="iconbtn" onclick="openIconModal('+i+')" title="'+(ar?'تغيير الأيقونة':'Change icon')+'">'+tile(t[3],t[4]==='ex',true)+'</button><input value="'+esc(ar?t[1]:t[2])+'" onchange="renameType('+i+',this.value)"><span class="kd '+(t[4]==='ex'?'ex':'in')+'">'+(t[4]==='ex'?(ar?'مصروف':'Expense'):(ar?'دخل':'Income'))+'</span><button class="delb" '+(custom?'':'disabled')+' onclick="delCategory('+i+')">'+ic('trash')+'</button></div>'
+    return '<div class="srow"><button type="button" class="iconbtn" onclick="openIconModal('+i+')" title="'+(ar?'تغيير الأيقونة':'Change icon')+'">'+tile(t[3],t[4]==='ex',true)+'</button><input value="'+esc(ar?t[1]:t[2])+'" onchange="renameType('+i+',this.value)"><span class="kd '+(t[4]==='ex'?'ex':'in')+'">'+(t[4]==='ex'?(ar?'مصروف':'Expense'):(ar?'دخل':'Income'))+'</span><button class="delb" onclick="askDelCat(\''+t[0]+'\')" title="'+(ar?'حذف البند':'Delete category')+'">'+ic('trash')+'</button></div>'
   }).join('');
 }
 function renderIconPick(){
@@ -2009,15 +2033,89 @@ async function addCategory(){
   applyLang();renderSettings();
   toast(LANG==='ar'?'اتحفظ البند':'Category saved');
 }
-async function delCategory(i){
-  var t=allTypes()[i];
-  if(!t||t[5]!==1)return;
-  var kept=CUSTOM_TYPES.filter(function(x){return x[0]!==t[0]});
-  var e=await saveSetting('custom_types',customPayload(kept));
-  if(e){toast((LANG==='ar'?'الحذف متحفظش: ':'Delete not saved: ')+(e.message||e),true,true);return}
-  CUSTOM_TYPES=kept;rebuildTypes();
-  applyLang();renderSettings();
-  toast(LANG==='ar'?'اتحذف البند':'Category deleted');
+/* ---------- delete a category (any category, built-in or added) ---------- */
+var DELCAT=null;
+function removedTypes(){return Array.isArray(PREFS.removedTypes)?PREFS.removedTypes:[]}
+function removedFind(id){var r=removedTypes();for(var i=0;i<r.length;i++){if(r[i].id===id)return r[i]}return null}
+/* which type ids the wallets tab must keep counting: the two originals plus anything they were merged into */
+function walletTypeIds(){
+  var ids=['transfer','receive'],al=PREFS.typeAliases||{};
+  Object.keys(al).forEach(function(k){if(ids.indexOf(k)>=0&&ids.indexOf(al[k])<0)ids.push(al[k])});
+  return ids;
+}
+function closeDelCat(){DELCAT=null;var o=document.getElementById('delcat-ov');if(o)o.classList.remove('open')}
+async function askDelCat(key){
+  var t=(typeof key==='string')?tFind(key):allTypes()[key];if(!t)return;
+  DELCAT={id:t[0],ar:t[1],en:t[2],icon:t[3],kind:t[4],custom:t[5]===1,n:null,sum:0,mode:'move',err:null};
+  renderDelCat();document.getElementById('delcat-ov').classList.add('open');
+  var q=await sb.from('entries').select('amount,status').eq('type',t[0]);
+  if(!DELCAT||DELCAT.id!==t[0])return;
+  if(q.error){DELCAT.err=q.error.message;renderDelCat();return}
+  var rows=(q.data||[]).filter(function(e){return e.status!=='cancelled'});
+  DELCAT.n=rows.length;
+  DELCAT.sum=rows.reduce(function(s,e){return s+(+e.amount||0)},0);
+  renderDelCat();
+}
+function pickDelMode(m){if(!DELCAT)return;DELCAT.mode=m;renderDelCat()}
+function dcSelChanged(){var s=document.getElementById('dc-to'),b=document.getElementById('dc-ok');if(b&&DELCAT)b.disabled=!(s&&s.value)}
+function renderDelCat(){
+  if(!DELCAT)return;
+  var ar=LANG==='ar',d=DELCAT,nm=ar?d.ar:d.en,cu2=cur();
+  document.getElementById('dc-title').textContent=ar?('تحذف «'+nm+'»؟'):('Delete "'+nm+'"?');
+  var body='';
+  if(d.err){
+    body='<p class="sub">'+esc((ar?'مش عارف أعد عمليات البند دلوقتي: ':'Could not count its entries: ')+d.err)+'</p>';
+  }else if(d.n===null){
+    body='<p class="sub">…</p>';
+  }else if(d.n===0){
+    body='<p class="sub">'+(ar?'مفيش عمليات على البند ده. هيتحذف من قايمة البنود على كل الأجهزة.':'No entries use this category. It will be removed from the list on every device.')+'</p>';
+  }else{
+    body='<p class="sub" style="margin-bottom:12px">'+(ar
+      ?'عليه <b style="color:var(--tx)">'+d.n+' عملية</b> بإجمالي <b class="num" style="color:var(--tx)">'+fmt(d.sum)+' '+esc(cu2)+'</b>. العمليات نفسها مش هتتمسح، اختار تعمل فيها إيه:'
+      :'It has <b style="color:var(--tx)">'+d.n+' entries</b> worth <b class="num" style="color:var(--tx)">'+fmt(d.sum)+' '+esc(cu2)+'</b>. The entries are not deleted; choose what happens to them:')
+      +'</p>'
+      +'<button type="button" class="dcopt'+(d.mode==='move'?' on':'')+'" onclick="pickDelMode(\'move\')"><span class="dot"></span><span>'+(ar?'انقلهم لبند تاني':'Move them to another category')
+      +'<small>'+(ar?'المبالغ هتتجمّع في البند اللي تختاره':'Their amounts join the category you pick')+'</small></span></button>'
+      +'<select id="dc-to" class="dcsel" onchange="dcSelChanged()" style="'+(d.mode==='move'?'':'display:none')+'"><option value="" selected disabled>'+(ar?'اختار البند':'Pick the category')+'</option>'+allTypes().filter(function(x){return x[0]!==d.id}).map(function(x){return '<option value="'+x[0]+'">'+esc(ar?x[1]:x[2])+'</option>'}).join('')+'</select>'
+      +'<button type="button" class="dcopt'+(d.mode==='keep'?' on':'')+'" onclick="pickDelMode(\'keep\')"><span class="dot"></span><span>'+(ar?'سيبهم تحت اسم «'+esc(nm)+'»':'Keep them under "'+esc(nm)+'"')
+      +'<small>'+(ar?'هيظهروا في آخر جدول الشهر كبند محذوف، ومش هيظهروا في قايمة البنود':'They show at the end of the month table as a removed category, and leave the picker')+'</small></span></button>';
+    if(d.id==='transfer'||d.id==='receive'){
+      body+='<p class="sub" style="margin-top:4px">'+(ar?'المحافظ بتعدّ على تحويل واستلام. بعد النقل، العمليات دي هتتحسب باتجاه البند اللي تختاره.':'Wallets count تحويل and استلام. After the move, these entries follow the direction of the category you pick.')+'</p>';
+    }
+  }
+  body+='<div class="actrow" style="margin-top:6px">'
+    +'<button class="btn danger" id="dc-ok" '+(d.n===null||d.err||(d.mode==='move'&&d.n>0)?'disabled':'')+' onclick="confirmDelCat()">'+ic('trash')+(ar?'حذف البند':'Delete')+'</button>'
+    +'<button class="btn ghost" onclick="closeDelCat()">'+(ar?'إلغاء':'Cancel')+'</button></div>';
+  document.getElementById('dc-body').innerHTML=body;
+}
+async function confirmDelCat(){
+  var d=DELCAT;if(!d||d.n===null)return;
+  var ar=LANG==='ar',btn=document.getElementById('dc-ok');if(btn)btn.disabled=true;
+  var to=null,moved=false;
+  if(d.mode==='move'&&d.n>0){
+    var sel=document.getElementById('dc-to');to=sel?sel.value:'';
+    if(!to||to===d.id){toast(ar?'اختار البند اللي العمليات هتتنقل له':'Pick the category to move them to',true);if(btn)btn.disabled=false;return}
+    markOwn();
+    var u=await sb.from('entries').update({type:to}).eq('type',d.id);
+    if(u.error){toast((ar?'النقل فشل، البند متحذفش: ':'Move failed, category kept: ')+(u.error.message||u),true,true);if(btn)btn.disabled=false;return}
+    var al=Object.assign({},PREFS.typeAliases||{});al[d.id]=to;PREFS.typeAliases=al;moved=true;
+  }
+  if(d.custom){
+    var kept=CUSTOM_TYPES.filter(function(x){return x[0]!==d.id});
+    var e1=await saveSetting('custom_types',customPayload(kept));
+    if(e1){toast((ar?'الحذف متحفظش: ':'Delete not saved: ')+(e1.message||e1),true,true);if(btn)btn.disabled=false;return}
+    CUSTOM_TYPES=kept;
+  }
+  var prevRm=PREFS.removedTypes;
+  var rm=removedTypes().filter(function(x){return x.id!==d.id});
+  rm.push({id:d.id,ar:d.ar,en:d.en,icon:d.icon,kind:d.kind,at:new Date().toISOString()});
+  PREFS.removedTypes=rm;
+  var e2=await saveSetting('prefs',PREFS);
+  if(e2){PREFS.removedTypes=prevRm;toast((ar?'الحذف متحفظش: ':'Delete not saved: ')+(e2.message||e2),true,true);if(btn)btn.disabled=false;return}
+  var walletHit=walletTypeIds().indexOf(d.id)>=0||(moved&&walletTypeIds().indexOf(to)>=0);
+  closeDelCat();rebuildTypes();applyLang();renderSettings();
+  if(moved){loadMonth();if(walletHit)loadWE().then(extraRefresh)}
+  toast(ar?'اتحذف البند':'Category deleted');
 }
 
 /* ---------- auth ---------- */
@@ -2974,7 +3072,7 @@ async function loadWE(){
   if(!WALLETS.length){WE=[];return}
   var since=WALLETS.reduce(function(m,w){return w.since<m?w.since:m},WALLETS[0].since),out=[],from=0;
   for(var g=0;g<30;g++){
-    var q=await sb.from('entries').select('id,type,amount,status,created_at').in('type',['transfer','receive']).gte('created_at',since).order('created_at',{ascending:false}).range(from,from+999);
+    var q=await sb.from('entries').select('id,type,amount,status,created_at').in('type',walletTypeIds()).gte('created_at',since).order('created_at',{ascending:false}).range(from,from+999);
     if(q.error)break;var d=q.data||[];out=out.concat(d);if(d.length<1000)break;from+=1000;
   }
   WE=out.filter(function(e){return e.status!=='cancelled'&&WMAP[e.id]});
@@ -2999,7 +3097,7 @@ function walletUsage(w,from,to){var inn=0,out=0;WE.forEach(function(e){if(WMAP[e
 /* ---------- wallet picker in the entry form ---------- */
 function renderWalletPick(){
   var f=document.getElementById('f-wallet');if(!f)return;
-  var type=document.getElementById('f-type').value,show=(type==='transfer'||type==='receive')&&WALLETS.length>0;
+  var type=document.getElementById('f-type').value,show=walletTypeIds().indexOf(type)>=0&&WALLETS.length>0;
   document.getElementById('ff-wallet').style.display=show?'block':'none';
   var sel=f.value;
   if(sel!=='none'&&!wFind(sel)){sel=localStorage.getItem('opa-last-wallet')||'none';if(!wFind(sel))sel='none'}
