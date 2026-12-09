@@ -19,14 +19,14 @@
   --bg:#e8edf6;--tx:#0f172a;--mut:#5a667d;
   --g:rgba(255,255,255,.58);--g2:rgba(255,255,255,.4);--gb:rgba(255,255,255,.85);--gs:rgba(30,41,80,.14);
   --line:rgba(15,23,42,.09);--field:rgba(255,255,255,.7);
-  --a:#0d9488;--a2:#4f46e5;--ex:#d6455d;--on:#fff;--icon:var(--a);
+  --a:#0d9488;--a2:#4f46e5;--ex:#d6455d;--warn:#b45309;--on:#fff;--icon:var(--a);
   --r:22px;--pad:20px;--gap:16px;
 }
 html.dark{
   --bg:#070b14;--tx:#eef2fb;--mut:#97a3bd;
   --g:rgba(255,255,255,.055);--g2:rgba(255,255,255,.035);--gb:rgba(255,255,255,.13);--gs:rgba(0,0,0,.45);
   --line:rgba(255,255,255,.09);--field:rgba(255,255,255,.06);
-  --a:#5eead4;--a2:#818cf8;--ex:#ff8b9d;--on:#06121a;--icon:rgba(255,255,255,.92);
+  --a:#5eead4;--a2:#818cf8;--ex:#ff8b9d;--warn:#fbbf24;--on:#06121a;--icon:rgba(255,255,255,.92);
 }
 html.compact{--r:18px;--pad:14px;--gap:12px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -760,6 +760,59 @@ html[dir=ltr] #utoast .ut-bar{transform-origin:left}
 .mkpad button:active{transform:scale(.92);background:var(--field)}
 .mkpad button.z{background:none;border-color:transparent;font-size:14px;font-family:Cairo,sans-serif;color:var(--mut)}
 @media (max-width:380px){.mkpad{grid-template-columns:repeat(3,68px);gap:12px}.mkpad button{height:68px}}
+
+/* ---------- wallets: summary + accordion ---------- */
+.wsum{padding:14px 16px;border-radius:16px;background:var(--field);border:1px solid var(--line);margin-bottom:6px}
+.wsum .l{font-size:11.5px;font-weight:800;color:var(--mut);display:flex;align-items:center;gap:6px}
+.wsum .l svg.i{width:14px;height:14px;opacity:.85}
+.wsum .v{display:block;font-family:Sora,Cairo,sans-serif;font-size:26px;font-weight:700;line-height:1.35;
+  direction:ltr;unicode-bidi:embed;font-variant-numeric:tabular-nums;margin-top:2px}
+.wsum .v small{font-family:Cairo,sans-serif;font-size:11.5px;font-weight:800;color:var(--mut);
+  margin-inline-start:6px;direction:rtl;unicode-bidi:embed}
+.wsum .f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;flex-wrap:wrap}
+.witem{border-bottom:1px solid var(--line)}
+.witem:last-of-type{border-bottom:0}
+.wacc{display:flex;align-items:center;gap:11px;padding:12px 0 6px;cursor:pointer}
+.wacc:active{opacity:.85}
+.wacc .nm{flex:1;min-width:0}
+.wacc .nm b{display:block;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wacc .nm small{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--mut);margin-top:1px;min-width:0}
+.wacc .nm small .d{width:3px;height:3px;border-radius:9px;background:var(--mut);opacity:.6;flex:none}
+.wacc .rem{text-align:end;min-width:86px}
+.wacc .rem b{display:block;font-size:15px;line-height:1.3;font-family:Sora,Cairo,sans-serif;
+  direction:ltr;unicode-bidi:embed;font-variant-numeric:tabular-nums}
+.wacc .rem small{display:block;font-size:10px;font-weight:800;color:var(--mut);margin-top:-1px}
+.wchev{width:16px;height:16px;color:var(--mut);transform:rotate(90deg);transition:transform .22s,color .2s}
+.witem.open .wchev{transform:rotate(-90deg);color:var(--a)}
+.wbarwrap{padding-bottom:11px}
+.witem.open .wbarwrap{padding-bottom:0}
+.wbarwrap .mbar{height:4px}
+.wdet{padding:10px 0 14px;border-top:1px solid var(--line)}
+.wchiprow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.wtab{display:block}
+.wtr{display:grid;grid-template-columns:52px 1fr 1fr 1fr;align-items:center;column-gap:6px}
+.wtr.hd{font-size:10px;font-weight:800;color:var(--mut);padding-bottom:4px}
+.wtr.hd span{text-align:center}
+.wtr .rl{font-size:11.5px;font-weight:800;color:var(--mut)}
+.wtr .v{text-align:center;font-size:13.5px;font-weight:700;font-family:Sora,Cairo,sans-serif;
+  direction:ltr;unicode-bidi:embed;font-variant-numeric:tabular-nums}
+.wtr .mbar{grid-column:1/-1;height:4px;margin:4px 0 8px}
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.wf{min-width:0}
+.wf label{display:block;font-size:10.5px;font-weight:800;color:var(--mut);margin:0 0 3px}
+.wf input{width:100%;height:40px;font-size:13.5px}
+.wacts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.waddrow{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:11px;
+  border-radius:14px;border:1px dashed var(--gb);color:var(--a);font-weight:800;font-size:13.5px;
+  cursor:pointer;background:var(--g2);transition:background .2s}
+.waddrow:hover{background:var(--g)}
+.waddrow svg.i{width:17px;height:17px}
+.waddbox{margin-top:10px;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--field)}
+.waddbox .wrow2{margin-top:2px;max-height:104px;overflow-y:auto;padding-inline-end:2px;gap:6px}
+.waddbox .mchip.big{height:32px}
+.mbar.warn i{background:var(--warn)}
+#w-body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+
 </style>
 </head>
 <body>
@@ -2729,7 +2782,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)chec
 
 /* ================= v3: wallets, debts, PIN lock, undo, monthly report, more-sheet ================= */
 function L(a,e){return LANG==='ar'?a:e}
-var WALLETS=[],WMAP={},DEBTS=[],WE=[],WEDIT=null,DEBT_PAY=null,APP_READY=false;
+var WALLETS=[],WMAP={},DEBTS=[],WE=[],DEBT_PAY=null,APP_READY=false;
 var WPRESET=[
  ['vodafone','فودافون كاش','Vodafone Cash'],['etisalat','اتصالات كاش (e&)','Etisalat Cash (e&)'],['orange','أورانج كاش','Orange Cash'],['wepay','وي باي','WE Pay'],
  ['instapay','إنستا باي','InstaPay'],['axis','أكسيس باي','AxisPay'],['fawry','فوري','Fawry'],['meeza','ميزة','Meeza'],['cib','محفظة CIB','CIB Wallet'],
@@ -2764,11 +2817,17 @@ async function loadWE(){
 function monthStart(d){d=d||new Date();return new Date(d.getFullYear(),d.getMonth(),1).getTime()}
 function mkey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 function wStats(w){
-  var ms=monthStart(),sums=0,used=0,inn=0,out=0;
+  var ms=monthStart(),ds=dayStart(),sums=0,used=0,dused=0;
   WE.forEach(function(e){if(WMAP[e.id]!==w.id)return;var a=+e.amount,tr=e.type==='transfer';sums+=tr?-a:a;
-    if(new Date(e.created_at).getTime()>=ms&&(tr||w.only!=='transfer'))used+=a});
-  var base=(+w.used0>0&&w.used0m===mkey())?+w.used0:0;used+=base;
-  var lim=+w.limit||0;return {bal:(+w.bal0||0)+sums,sums:sums,used:used,base:base,rem:lim-used,lim:lim}
+    var t=new Date(e.created_at).getTime(),counts=(tr||w.only!=='transfer');
+    if(counts&&t>=ms)used+=a;
+    if(counts&&t>=ds)dused+=a});
+  var mbase=(+w.used0>0&&w.used0m===mkey())?+w.used0:0;
+  var dbase=(+w.used0d>0&&w.used0day===dkey(new Date()))?+w.used0d:0;
+  used+=mbase;dused+=dbase;
+  var lim=+w.limit||0,dlim=wDLim(w);
+  return {bal:(+w.bal0||0)+sums,sums:sums,used:used,base:mbase,rem:lim-used,lim:lim,
+          dused:dused,dbase:dbase,drem:dlim-dused,dlim:dlim,mpct:wPct(used,lim),dpct:wPct(dused,dlim)}
 }
 function walletUsage(w,from,to){var inn=0,out=0;WE.forEach(function(e){if(WMAP[e.id]!==w.id)return;var t=new Date(e.created_at).getTime();if(t<from||t>=to)return;if(e.type==='transfer')out+=+e.amount;else inn+=+e.amount});return {inn:inn,out:out}}
 
@@ -2809,87 +2868,181 @@ async function tagWallet(id){
 }
 
 /* ---------- wallets tab ---------- */
-async function renderWallets(){
+var WOPEN=null,WADD_OPEN=false,WADD_PROV=null,WONLY_TMP={};
+function dayStart(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()}
+function wDLim(w){return (w.dlimit===undefined||w.dlimit===null||w.dlimit==='')?60000:(+w.dlimit||0)}
+function wPct(u,l){return l>0?Math.round(u/l*100):0}
+function wBarCls(p){return p>=100?'low':(p>=80?'warn':'')}
+function wNumCol(p,ok){return p>=100?'var(--ex)':(p>=80?'var(--warn)':ok)}
+function wRuleTxt(w){return w.only==='transfer'?L('يُحسب: تحويل فقط','Counts: transfers only'):L('يُحسب: تحويل + استلام','Counts: transfers + receipts')}
+function wNear(s){return s.mpct>=80||s.dpct>=100}
+function wState(s){
+  if(s.dpct>=100)return {cls:'low',t:L('وصل حد اليوم','Daily limit hit')};
+  if(s.mpct>=100)return {cls:'low',t:L('وصل الحد الشهري','Monthly limit hit')};
+  if(s.mpct>=80)return {cls:'warn',t:L('قرب من الحد','Near the limit')};
+  if(s.dpct>=80)return {cls:'warn',t:L('قرب من حد اليوم','Near the daily limit')};
+  return null;
+}
+function wIn(id,lab,val,type,attrs){
+  return '<div class="wf"><label for="'+id+'">'+lab+'</label><input id="'+id+'" type="'+(type||'text')+'" '
+    +(type==='number'?'inputmode="decimal" ':'')+(attrs||'')+' value="'+esc(val==null?'':val)+'"></div>';
+}
+function wToggle(id){
+  WOPEN=(id===null||WOPEN===id)?null:id;
+  if(WOPEN===null)WADD_OPEN=WADD_OPEN;
+  renderWallets(true);
+}
+function wOnly(id,v){WONLY_TMP[id]=v;var b=document.getElementById('w-only-'+id);if(!b)return;var c=b.children;c[0].classList.toggle('on',v!=='transfer');c[1].classList.toggle('on',v==='transfer')}
+function wRowHTML(w,s){
+  var mp=s.mpct,dp=s.dpct,open=WOPEN===w.id,st=wState(s);
+  var h='<div class="witem'+(open?' open':'')+'">';
+  h+='<div class="wacc" onclick="wToggle(\''+w.id+'\')" role="button" tabindex="0" aria-expanded="'+(open?'true':'false')+'">';
+  h+=tile('wallet',false,true);
+  h+='<span class="nm"><b>'+esc(wName(w))+'</b><small><span>'+esc(wProv(w))+'</span>'+(w.phone?'<span class="d"></span><span class="mnum">'+esc(w.phone)+'</span>':'')+'</small></span>';
+  h+='<span class="rem"><b class="mnum" style="color:'+wNumCol(mp,'var(--tx)')+'">'+fmt(Math.max(0,s.rem))+'</b><small>'+L('متبقي الشهر','Left this month')+'</small></span>';
+  h+=ic('chevR','i wchev')+'</div>';
+  h+='<div class="wbarwrap"><div class="mbar '+wBarCls(mp)+'"><i style="width:'+Math.min(100,Math.max(0,mp))+'%"></i></div></div>';
+  if(open)h+=wDetailHTML(w,s,st);
+  h+='</div>';
+  return h;
+}
+function wDetailHTML(w,s,st){
+  var id=w.id,dp=s.dpct,mp=s.mpct;
+  var h='<div class="wdet">';
+  h+='<div class="wchiprow"><span class="mchip static">'+esc(wRuleTxt(w))+'</span>'+(st?'<span class="mchip warn">'+esc(st.t)+'</span>':'')+'</div>';
+  h+='<div class="wtab">'
+    +'<div class="wtr hd"><span></span><span>'+L('الحد','Limit')+'</span><span>'+L('المستخدم','Used')+'</span><span>'+L('المتبقي','Left')+'</span></div>'
+    +'<div class="wtr"><span class="rl">'+L('اليومي','Daily')+'</span>'
+      +'<span class="v mnum">'+fmt(s.dlim)+'</span><span class="v mnum">'+fmt(s.dused)+'</span>'
+      +'<span class="v mnum" style="color:'+wNumCol(dp,'var(--a)')+'">'+fmt(Math.max(0,s.drem))+'</span>'
+      +'<div class="mbar '+wBarCls(dp)+'"><i style="width:'+Math.min(100,Math.max(0,dp))+'%"></i></div></div>'
+    +'<div class="wtr"><span class="rl">'+L('الشهري','Monthly')+'</span>'
+      +'<span class="v mnum">'+fmt(s.lim)+'</span><span class="v mnum">'+fmt(s.used)+'</span>'
+      +'<span class="v mnum" style="color:'+wNumCol(mp,'var(--a)')+'">'+fmt(Math.max(0,s.rem))+'</span>'
+      +'<div class="mbar '+wBarCls(mp)+'"><i style="width:'+Math.min(100,Math.max(0,mp))+'%"></i></div></div>'
+    +'</div>';
+  h+='<div class="wgrid">'
+    +wIn('w-lab-'+id,L('الاسم المختصر','Short label'),w.label||'','text','maxlength="24"')
+    +wIn('w-phone-'+id,L('رقم المحفظة','Wallet number'),w.phone||'','tel','dir="ltr" class="mnum" maxlength="15"')
+    +wIn('w-dlim-'+id,L('الحد اليومي','Daily limit'),wDLim(w),'number')
+    +wIn('w-lim-'+id,L('الحد الشهري','Monthly limit'),(+w.limit||0),'number')
+    +wIn('w-bal-'+id,L('الرصيد الحالي','Current balance'),Math.round(s.bal*100)/100,'number')
+    +wIn('w-dused-'+id,L('المستخدم اليوم','Used today'),(w.used0day===dkey(new Date())?(+w.used0d||0):0),'number')
+    +wIn('w-used-'+id,L('المستخدم الشهر ده','Used this month'),(w.used0m===mkey()?(+w.used0||0):0),'number')
+    +wIn('w-low-'+id,L('نبهني لو الرصيد أقل من','Warn when balance is below'),(+w.low||0),'number')
+    +'</div>';
+  h+='<div class="wf" style="margin-top:8px"><label>'+L('الحد بيحسب','Limit counts')+'</label><div class="seg2" id="w-only-'+id+'">'
+    +'<button type="button" class="'+((WONLY_TMP[id]||w.only)!=='transfer'?'on':'')+'" onclick="wOnly(\''+id+'\',\'both\')">'+L('تحويل + استلام','Transfer + receipt')+'</button>'
+    +'<button type="button" class="'+((WONLY_TMP[id]||w.only)==='transfer'?'on':'')+'" onclick="wOnly(\''+id+'\',\'transfer\')">'+L('تحويل فقط','Transfer only')+'</button></div></div>';
+  h+='<div class="wacts"><button class="mbtn p" onclick="wSave(\''+id+'\')">'+ic('check')+L('حفظ','Save')+'</button>'
+    +'<button class="mbtn" onclick="wToggle(null)">'+L('إلغاء','Cancel')+'</button>'
+    +'<button class="mbtn d" onclick="wDelete(\''+id+'\')" aria-label="'+L('حذف','Delete')+'">'+ic('trash')+'</button></div>';
+  h+='</div>';
+  return h;
+}
+function wSnapAdd(){var o={},b=document.getElementById('w-add');if(b)b.querySelectorAll('input').forEach(function(el){if(el.id)o[el.id]=el.value});return o}
+function wRestoreAdd(o){Object.keys(o||{}).forEach(function(k){var el=document.getElementById(k);if(el&&!el.value)el.value=o[k]})}
+function wAddToggle(){WADD_OPEN=!WADD_OPEN;if(WADD_OPEN)WOPEN=null;renderWallets(true)}
+function wPickProv(id){
+  WADD_PROV=(WADD_PROV===id?null:id);
+  var box=document.getElementById('w-add');if(!box)return;
+  box.querySelectorAll('[data-prov]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-prov')===WADD_PROV)});
+  var n=document.getElementById('w-newname');
+  if(n){var p=WADD_PROV?WPRESET.find(function(x){return x[0]===WADD_PROV}):null;
+    n.placeholder=p?p[1]+' — '+L('اسم تاني؟ اكتبه هنا','another name? type it'):L('اسم محفظة تانية (اختياري)','Another wallet name (optional)')}
+}
+function wAddHTML(){
+  var chips=WPRESET.map(function(p){
+    return '<button type="button" class="mchip big'+(WADD_PROV===p[0]?' on':'')+'" data-prov="'+p[0]+'" onclick="wPickProv(\''+p[0]+'\')">'+esc(LANG==='ar'?p[1]:p[2])+'</button>';
+  }).join('');
+  var h='<div class="waddbox">';
+  h+='<div class="mlab" style="font-size:11.5px;margin-bottom:8px">'+L('اختار نوع المحفظة واكتب رقمها واسمها. ولو المحفظة شغالة معاك من قبل، اكتب الرصيد والمستخدم عشان الأرقام تبدأ صح.','Pick the wallet type, add its number and label. If you already use this wallet, enter the balance and the used amounts so the numbers start right.')+'</div>';
+  h+='<div class="wrow2">'+chips+'</div>';
+  h+='<div class="wgrid">'
+    +wIn('w-newname',L('اسم محفظة تانية (اختياري)','Another wallet name (optional)'),'','text','maxlength="30"')
+    +wIn('w-newlabel',L('الاسم المختصر','Short label'),'','text','maxlength="24"')
+    +wIn('w-newphone',L('رقم المحفظة','Wallet number'),'','tel','dir="ltr" class="mnum" maxlength="15"')
+    +wIn('w-newdlim',L('الحد اليومي','Daily limit'),60000,'number')
+    +wIn('w-newlim',L('الحد الشهري','Monthly limit'),200000,'number')
+    +wIn('w-newbal',L('الرصيد الحالي','Current balance'),'','number')
+    +wIn('w-newdused',L('المستخدم اليوم','Used today'),'','number')
+    +wIn('w-newused',L('المستخدم الشهر ده','Used this month'),'','number')
+    +'</div>';
+  h+='<div class="wacts"><button class="mbtn p" style="flex:1" onclick="wAddSave()">'+ic('plus')+L('إضافة','Add')+'</button>'
+    +'<button class="mbtn" onclick="wAddToggle()">'+L('إلغاء','Cancel')+'</button></div>';
+  h+='</div>';
+  return h;
+}
+async function renderWallets(skip){
   var box=document.getElementById('w-body');if(!box)return;
-  await loadWE();
-  var total=0,alerts=[],cards='',cu=cur();
-  WALLETS.forEach(function(w){
-    var s=wStats(w);total+=s.bal;
-    var low=s.bal<(+w.low||0),pc=s.lim>0?Math.min(100,Math.round(s.used/s.lim*100)):0,near=pc>=90;
-    var wtag=wName(w)+(w.phone?' · '+w.phone:'');
-    if(low)alerts.push(L(wtag+': الرصيد '+fmt(s.bal)+' أقل من حد التنبيه '+fmt(w.low),wtag+': balance '+fmt(s.bal)+' is below '+fmt(w.low)));
-    if(near)alerts.push(L(wtag+': باقي '+fmt(Math.max(0,s.rem))+' من الحد الشهري',wtag+': '+fmt(Math.max(0,s.rem))+' left of the monthly limit'));
-    var rule=w.only==='transfer'?L('يحسب: تحويل فقط','Counts: transfers only'):L('يحسب: تحويل + استلام','Counts: transfers + receipts');
-    cards+='<div class="wcard"><div class="wtop"><span><span class="mnum" style="font-size:19px;'+(low?'color:var(--ex)':'')+'">'+fmt(s.bal)+'</span><small class="mlab" style="display:block;font-size:11px">'+L('الرصيد','Balance')+(low?' · '+L('أقل من الحد','low'):'')+'</small></span>'
-      +'<span style="text-align:end"><b>'+esc(wName(w))+'</b>'+(w.phone?'<small class="mnum" style="display:block;font-size:12.5px;opacity:.72;direction:ltr">'+esc(w.phone)+'</small>':'')+'<small class="mlab" style="display:block;font-size:11px">'+(w.label?esc(wProv(w))+' · ':'')+rule+'</small></span></div>'
-      +'<div class="mbar'+(near?' low':'')+'" style="margin-top:10px"><i style="width:'+pc+'%"></i></div>'
-      +'<div style="display:flex;justify-content:space-between;margin-top:8px" class="mlab"><span>'+L('المتبقي','Remaining')+' <b class="mnum" style="color:'+(s.rem<0?'var(--ex)':'var(--a)')+'">'+fmt(s.rem)+'</b></span><span>'+L('المستخدم','Used')+' <b class="mnum" style="color:var(--tx)">'+fmt(s.used)+'</b></span></div>'
-      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><button class="mbtn" style="height:30px;font-size:12px;padding:0 12px" onclick="wEdit(\''+w.id+'\')">'+L('تعديل','Edit')+'</button><span class="mlab">'+L('الحد الشهري','Monthly limit')+' <b class="mnum" style="color:var(--tx)">'+fmt(s.lim)+'</b></span></div>'
-      +(WEDIT===w.id?wEditor(w,s):'')+'</div>';
-  });
-  var have={};WALLETS.forEach(function(w){have[w.id]=1});
-  var chips=WPRESET.map(function(p){return '<button class="mchip big" onclick="wAdd(\''+p[0]+'\')">'+esc(LANG==='ar'?p[1]:p[2])+'</button>'}).join('');
-  var h='<div class="glass kpi" style="padding:16px;text-align:center;margin-bottom:12px"><span style="justify-content:center">'+L('إجمالي أرصدة المحافظ','Total wallet balances')+'</span><b class="mnum" style="font-size:28px;color:var(--a)">'+fmt(total)+'</b></div>'
-    +alerts.map(function(a){return '<div class="wallert"><span>'+ic('ban')+'</span><span>'+esc(a)+'</span></div>'}).join('')
-    +(WALLETS.length?cards:'<p class="sub" style="text-align:center;margin:18px 0">'+L('لسه مفيش محافظ. اختار من القايمة تحت.','No wallets yet. Pick one below.')+'</p>')
-    +'<div class="mlab" style="text-align:center;margin:10px 0 4px">'+L('الحد بيبدأ من جديد أول كل شهر','Limits start over on the 1st of each month')+'</div>'
-    +'<div class="sec">'+L('إضافة محفظة','Add a wallet')+'</div>'
-    +'<div class="mlab" style="text-align:center;margin:-4px 0 8px;font-size:11.5px">'+L('دوس على أي محفظة لإضافتها. ينفع تضيف أكتر من واحدة من نفس النوع.','Tap a wallet to add it. You can add more than one of the same type.')+'</div>'
-    +(chips?'<div class="wrow2">'+chips+'</div>':'')
-    +'<label>'+L('أو اكتب اسم محفظة تانية','Or type another wallet name')+'</label><input id="w-newname" maxlength="30" style="margin-bottom:8px" placeholder="'+L('اسم المحفظة','Wallet name')+'"><input id="w-newlabel" maxlength="24" style="margin-bottom:8px" placeholder="'+L('اسم مختصر (اختياري)','Short label (optional)')+'"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="w-newphone" type="tel" inputmode="tel" dir="ltr" maxlength="15" placeholder="01xxxxxxxxx"><input id="w-newbal" type="number" inputmode="decimal" placeholder="'+L('الرصيد (اختياري)','Balance (optional)')+'"></div>'
-    +'<input id="w-newused" type="number" inputmode="decimal" style="margin-top:8px" placeholder="'+L('المستخدم الشهر ده (اختياري)','Used this month (optional)')+'">'
-    +'<button class="btn p" style="margin-top:10px" onclick="wAddCustom()">'+ic('plus')+L('إضافة','Add')+'</button>';
-  var keep={};['w-newname','w-newlabel','w-newphone','w-newbal'].forEach(function(k){var el=document.getElementById(k);if(el&&el.value)keep[k]=el.value});
+  if(!skip)await loadWE();
+  var keep=wSnapAdd(),cu=cur(),total=0,totalDay=0,near=0,rows='';
+  WALLETS.forEach(function(w){var s=wStats(w);total+=Math.max(0,s.rem);totalDay+=Math.max(0,s.drem);if(wNear(s))near++;rows+=wRowHTML(w,s)});
+  var h='<div class="wsum"><div class="l">'+ic('wallet')+L('إجمالي المتبقي هذا الشهر','Left this month across wallets')+'</div>'
+    +'<b class="v">'+fmt(total)+'<small>'+esc(cu)+'</small></b>'
+    +'<div class="f">'
+    +(near?'<span class="mchip warn">'+L(near+' محافظ قربت من الحد',near+' near the limit')+'</span>'
+          :'<span class="mchip up">'+L('كله تحت الحد','All within limits')+'</span>')
+    +'<span class="mlab">'+L('المتبقي اليوم','Left today')+' <b class="mnum" style="color:var(--tx)">'+fmt(totalDay)+'</b></span>'
+    +'</div></div>';
+  h+=WALLETS.length?('<div class="wlist">'+rows+'</div>')
+    :'<p class="sub" style="text-align:center;margin:16px 0">'+L('لسه مفيش محافظ. اضغط إضافة محفظة.','No wallets yet. Tap add a wallet.')+'</p>';
+  h+='<div class="waddrow" onclick="wAddToggle()">'+ic('plus')+L('إضافة محفظة','Add a wallet')+'</div>';
+  h+='<div id="w-add">'+(WADD_OPEN?wAddHTML():'')+'</div>';
   box.innerHTML=h;
-  Object.keys(keep).forEach(function(k){var el=document.getElementById(k);if(el&&!el.value)el.value=keep[k]});
-  if(WEDIT){var li=document.getElementById('w-lim-'+WEDIT);if(li&&!li.getAttribute('data-f')){li.setAttribute('data-f',1)}}
+  wRestoreAdd(keep);
 }
-function wEditor(w,s){
-  return '<div class="wedit"><label>'+L('اسم مختصر','Short label')+'</label><input id="w-lab-'+w.id+'" maxlength="24" placeholder="'+esc(wProv(w))+' (اختياري)" value="'+esc(w.label||'')+'">'
-   +'<label>'+L('رقم المحفظة','Wallet number')+'</label><input id="w-phone-'+w.id+'" class="mnum" type="tel" inputmode="tel" dir="ltr" maxlength="15" placeholder="01xxxxxxxxx" value="'+esc(w.phone||'')+'">'
-   +'<label>'+L('الحد الشهري (ج.م)','Monthly limit')+'</label><input id="w-lim-'+w.id+'" class="mnum" type="number" inputmode="decimal" value="'+(+w.limit||0)+'">'
-   +'<label>'+L('الرصيد الحالي','Current balance')+'</label><input id="w-bal-'+w.id+'" class="mnum" type="number" inputmode="decimal" value="'+Math.round(s.bal*100)/100+'">'
-   +'<label>'+L('المستخدم الشهر ده','Used this month')+'</label><input id="w-used-'+w.id+'" class="mnum" type="number" inputmode="decimal" placeholder="0" value="'+(w.used0m===mkey()?(+w.used0||0):0)+'">'
-   +'<div class="mlab" style="font-size:11px;margin-top:-4px">'+L('مبالغ استخدمتها قبل ما تسجلها هنا. بتتضاف على عمليات الشهر ده، وبتتصفر أول الشهر الجديد.','Amounts you already used before recording them here. Added to this month, resets on the 1st.')+'</div>'
-   +'<label>'+L('نبهني لو الرصيد أقل من','Warn me when balance is below')+'</label><input id="w-low-'+w.id+'" class="mnum" type="number" inputmode="decimal" value="'+(+w.low||0)+'">'
-   +'<label>'+L('الحد بيحسب','Limit counts')+'</label><div class="seg2" id="w-only-'+w.id+'"><button type="button" class="'+(w.only==='transfer'?'':'on')+'" onclick="wOnly(\''+w.id+'\',\'both\')">'+L('تحويل + استلام','Transfer + receipt')+'</button><button type="button" class="'+(w.only==='transfer'?'on':'')+'" onclick="wOnly(\''+w.id+'\',\'transfer\')">'+L('تحويل فقط','Transfer only')+'</button></div>'
-   +'<div style="display:flex;gap:8px;margin-top:12px"><button class="mbtn p" style="flex:1" onclick="wSave(\''+w.id+'\')">'+L('حفظ','Save')+'</button><button class="mbtn" style="flex:1" onclick="wEdit(null)">'+L('إلغاء','Cancel')+'</button><button class="mbtn d" onclick="wDelete(\''+w.id+'\')">'+ic('trash')+'</button></div></div>';
-}
-function wEdit(id){WEDIT=(WEDIT===id?null:id);renderWallets().then(function(){if(WEDIT){var i=document.getElementById('w-lim-'+WEDIT);if(i){try{i.focus();i.select()}catch(e){}}}})}
-var WONLY_TMP={};
-function wOnly(id,v){WONLY_TMP[id]=v;var b=document.getElementById('w-only-'+id).children;b[0].classList.toggle('on',v==='both');b[1].classList.toggle('on',v==='transfer')}
 async function wSave(id){
   var w=wFind(id);if(!w)return;
-  var lim=numv(vv('w-lim-'+id)),bal=numv(vv('w-bal-'+id)),low=numv(vv('w-low-'+id)),ph=phv(vv('w-phone-'+id)),lb=(vv('w-lab-'+id)||'').trim().slice(0,24),usd=numv(vv('w-used-'+id));
-  if(isNaN(lim)||lim<0){toast(L('اكتب الحد بشكل صحيح','Enter a valid limit'),true);return}
+  var lab=(vv('w-lab-'+id)||'').trim().slice(0,24),ph=phv(vv('w-phone-'+id));
+  var dlim=numv(vv('w-dlim-'+id)),lim=numv(vv('w-lim-'+id));
+  var bal=numv(vv('w-bal-'+id)),dusd=numv(vv('w-dused-'+id)),usd=numv(vv('w-used-'+id)),low=numv(vv('w-low-'+id));
+  if(isNaN(dlim)||dlim<0){toast(L('اكتب الحد اليومي صح','Enter a valid daily limit'),true);return}
+  if(isNaN(lim)||lim<0){toast(L('اكتب الحد الشهري صح','Enter a valid monthly limit'),true);return}
   if(ph&&ph.replace(/\D/g,'').length<6){toast(L('رقم المحفظة مش صحيح','Enter a valid wallet number'),true);return}
+  if((!isNaN(dusd)&&dusd<0)||(!isNaN(usd)&&usd<0)){toast(L('المبلغ المستخدم مش صح','Enter a valid used amount'),true);return}
   var s=wStats(w);
-  if(!isNaN(usd)&&usd<0){toast(L('المبلغ المستخدم مش صح','Enter a valid used amount'),true);return}
-  w.limit=lim;w.phone=ph;w.label=lb;
-  w.used0=(!isNaN(usd)&&usd>0)?usd:0;w.used0m=w.used0?mkey():'';if(!isNaN(low))w.low=low;if(WONLY_TMP[id])w.only=WONLY_TMP[id];
+  w.label=lab;w.phone=ph;w.dlimit=dlim;w.limit=lim;
+  if(!isNaN(low))w.low=low;
   if(!isNaN(bal))w.bal0=bal-s.sums;
-  delete WONLY_TMP[id];WEDIT=null;
-  await saveWallets();await renderWallets();toast(L('اتحفظت المحفظة','Wallet saved'));
+  w.used0d=(!isNaN(dusd)&&dusd>0)?dusd:0;w.used0day=w.used0d?dkey(new Date()):'';
+  w.used0=(!isNaN(usd)&&usd>0)?usd:0;w.used0m=w.used0?mkey():'';
+  if(WONLY_TMP[id])w.only=WONLY_TMP[id];
+  delete WONLY_TMP[id];
+  var err=await saveWallets();if(err)return;
+  await renderWallets(true);renderWalletPick();
+  toast(L('اتحفظت المحفظة','Wallet saved'));
 }
-async function wAdd(pid,custom,bal,phone,label,used){
-  var p=WPRESET.find(function(x){return x[0]===pid}),id=pid;
-  if(custom){id='c'+Date.now().toString(36);p=[id,custom,custom]}
-  if(!p)return;
-  if(wFind(id)){var n=2;while(wFind(pid+'-'+n))n++;id=pid+'-'+n}
-  var w={id:id,ar:p[1],en:p[2],phone:phv(phone)||'',label:(label||'').trim().slice(0,24),bal0:bal||0,limit:200000,only:(pid==='axis')?'transfer':'both',low:1000,used0:(+used>0?+used:0),used0m:(+used>0?mkey():''),since:new Date().toISOString()};
-  WALLETS.push(w);await saveWallets();WEDIT=id;await renderWallets();renderWalletPick();toast(L('اتضافت '+p[1],'Added '+p[2]));
-}
-async function wAddCustom(){
-  var n=vv('w-newname').trim();if(!n){toast(L('اكتب اسم المحفظة','Enter the wallet name'),true);return}
-  var b=numv(vv('w-newbal')),ph=phv(vv('w-newphone')),lb=(vv('w-newlabel')||'').trim(),usd=numv(vv('w-newused'));
-  if(!isNaN(usd)&&usd<0){toast(L('المبلغ المستخدم مش صح','Enter a valid used amount'),true);return}
+async function wAddSave(){
+  var nm=(vv('w-newname')||'').trim();
+  var p=WADD_PROV?WPRESET.find(function(x){return x[0]===WADD_PROV}):null;
+  if(!p&&!nm){toast(L('اختار المحفظة أو اكتب اسمها','Pick a wallet or type its name'),true);return}
+  var id=p?p[0]:'c'+Date.now().toString(36);
+  if(wFind(id)){var n=2;while(wFind(id+'-'+n))n++;id=id+'-'+n}
+  var ph=phv(vv('w-newphone')),lab=(vv('w-newlabel')||'').trim().slice(0,24);
+  var dlim=numv(vv('w-newdlim')),lim=numv(vv('w-newlim')),bal=numv(vv('w-newbal'));
+  var dusd=numv(vv('w-newdused')),usd=numv(vv('w-newused'));
+  if(isNaN(dlim)||dlim<0)dlim=60000;
+  if(isNaN(lim)||lim<0)lim=200000;
   if(ph&&ph.replace(/\D/g,'').length<6){toast(L('رقم المحفظة مش صحيح','Enter a valid wallet number'),true);return}
-  await wAdd(null,n,isNaN(b)?0:b,ph,lb,isNaN(usd)?0:usd);
+  if((!isNaN(dusd)&&dusd<0)||(!isNaN(usd)&&usd<0)){toast(L('المبلغ المستخدم مش صح','Enter a valid used amount'),true);return}
+  var w={id:id,ar:p?p[1]:nm,en:p?p[2]:nm,phone:ph,label:lab,bal0:isNaN(bal)?0:bal,
+    limit:lim,dlimit:dlim,low:1000,
+    only:(id==='axis'||id.indexOf('axis-')===0)?'transfer':'both',
+    used0:(!isNaN(usd)&&usd>0)?usd:0,used0m:(!isNaN(usd)&&usd>0)?mkey():'',
+    used0d:(!isNaN(dusd)&&dusd>0)?dusd:0,used0day:(!isNaN(dusd)&&dusd>0)?dkey(new Date()):'',
+    since:new Date().toISOString()};
+  WALLETS.push(w);
+  var err=await saveWallets();
+  if(err){WALLETS.pop();return}
+  WADD_OPEN=false;WADD_PROV=null;WOPEN=id;
+  await renderWallets(true);renderWalletPick();
+  toast(L('اتضافت '+w.ar,'Added '+w.en));
 }
 async function wDelete(id){
   var w=wFind(id);if(!w)return;var idx=WALLETS.indexOf(w);
-  WALLETS.splice(idx,1);WEDIT=null;await saveWallets();await renderWallets();renderWalletPick();
-  undoToast(L('اتحذفت '+w.ar,'Deleted '+wName(w)),async function(){WALLETS.splice(idx,0,w);await saveWallets();await renderWallets();renderWalletPick()},7000);
+  WALLETS.splice(idx,1);WOPEN=null;await saveWallets();await renderWallets(true);renderWalletPick();
+  undoToast(L('اتحذفت '+w.ar,'Deleted '+wName(w)),async function(){WALLETS.splice(idx,0,w);await saveWallets();await renderWallets(true);renderWalletPick()},7000);
 }
 
 /* ---------- debts ---------- */
