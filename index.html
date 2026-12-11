@@ -716,6 +716,96 @@ html.lk-fin,html.lk-pro{--b1:transparent;--b2:transparent;--b3:transparent}
 html.lk-fin .tabs{flex-wrap:wrap;overflow:visible}
 html.lk-fin .tabs button{flex:1 1 28%}
 html.lk-pro .tabs button.on{border:0;border-bottom:2px solid var(--a);outline:0;box-shadow:none;border-radius:0}
+
+/* ===== rail header (Settings -> المظهر -> شكل الهيدر) ===== */
+html[data-hdr="rail"] .datebar{display:none!important}
+html[data-hdr="rail"] #blocks [data-blk="verse"],html[data-hdr="rail"] #blocks [data-blk="prayers"]{display:none!important}
+html[data-hdr="rail"] .sidecol{display:none!important}
+.pvRail{position:relative;overflow:hidden;padding:0!important;display:grid;
+  grid-template-columns:minmax(0,244px) 1px minmax(0,1fr) 1px minmax(0,360px);align-items:stretch}
+.pvRail[data-p="0"]{grid-template-columns:minmax(0,244px) 1px minmax(0,360px)}
+.pvRail[data-p="0"] .pvR-pray,.pvRail[data-p="0"] .pvR-sep.s1{display:none}
+.pvRail[data-v="0"]{grid-template-columns:minmax(0,244px) 1px minmax(0,1fr)}
+.pvRail[data-v="0"] .pvR-verse,.pvRail[data-v="0"] .pvR-sep.s2{display:none}
+.pvRail[data-p="0"][data-v="0"]{grid-template-columns:minmax(0,1fr)}
+.pvRail[data-p="0"][data-v="0"] .pvR-sep{display:none}
+.pvRail>*{min-width:0}
+.pvRail:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:
+  radial-gradient(320px 190px at 90% 0%,color-mix(in srgb,var(--a) 22%,transparent),transparent 72%),
+  radial-gradient(280px 180px at 4% 110%,color-mix(in srgb,var(--a2) 20%,transparent),transparent 72%)}
+.pvRail:after{content:"";position:absolute;top:0;bottom:0;width:42%;left:-55%;z-index:0;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.06) 45%,transparent);animation:pvR-sweep 11s ease-in-out infinite}
+@keyframes pvR-sweep{0%{transform:translateX(0)}60%,100%{transform:translateX(380%)}}
+.pvR-clock{position:relative;z-index:1;padding:16px 20px 16px 16px;display:flex;flex-direction:column;justify-content:center;gap:7px}
+.pvR-time{display:flex;align-items:flex-start;white-space:nowrap;font-family:Sora,Cairo,sans-serif;font-weight:700;line-height:1;
+  font-variant-numeric:tabular-nums;direction:ltr;justify-content:flex-end}
+.pvR-hm{font-size:46px;line-height:.94;letter-spacing:-.02em;background:linear-gradient(180deg,var(--tx) 15%,color-mix(in srgb,var(--a) 80%,var(--tx)));
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 18px color-mix(in srgb,var(--a) 22%,transparent))}
+.pvR-sec{font-size:14px;font-weight:700;color:var(--mut);margin-inline-start:6px;margin-top:4px}
+.pvR-suf{font-size:12px;font-weight:800;color:var(--a);margin-inline-start:6px;margin-top:6px}
+.pvR-date{display:flex;flex-direction:column;gap:2px;font-weight:700}
+.pvR-greg{font-size:13px;color:var(--tx)}
+.pvR-hij{font-size:12px;color:var(--a)}
+.pvR-city{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--mut);font-weight:700}
+.pvR-city svg{width:12px;height:12px}
+.pvR-sep{position:relative;background:linear-gradient(180deg,transparent,var(--line) 16%,var(--line) 84%,transparent)}
+.pvR-sep:after{content:"";position:absolute;top:50%;left:50%;width:5px;height:5px;border-radius:1px;
+  transform:translate(-50%,-50%) rotate(45deg);background:var(--a);opacity:.6}
+.pvR-pray{position:relative;z-index:1;padding:14px 18px 12px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.pvR-ph{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pvR-lbl{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--tx)}
+.pvR-lbl svg{width:14px;height:14px;color:var(--a)}
+.pvR-cd{font-size:11px;font-weight:800;color:var(--a);background:color-mix(in srgb,var(--a) 13%,transparent);
+  border:1px solid color-mix(in srgb,var(--a) 30%,transparent);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.pvR-rail{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-top:2px}
+.pvR-line,.pvR-fill{position:absolute;top:28px;height:2px;border-radius:2px}
+.pvR-line{right:8.3333%;left:8.3333%;background:var(--line)}
+.pvR-fill{right:8.3333%;width:0;background:linear-gradient(90deg,var(--a2),var(--a));box-shadow:0 0 10px color-mix(in srgb,var(--a) 45%,transparent);transition:width .8s ease}
+.pvR-fill:after{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--a);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 20%,transparent),0 0 12px var(--a)}
+.pvR-nodes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-column:1/-1}
+.pvR-node{display:grid;grid-template-rows:18px 18px 17px;justify-items:center;align-items:center;position:relative}
+.pvR-node .t{font-family:Sora,Cairo,sans-serif;font-size:12px;font-weight:700;color:var(--tx);direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pvR-node .d{width:9px;height:9px;border-radius:50%;background:var(--bg);border:2px solid var(--line);z-index:1;transition:.25s}
+.pvR-node.done .d{background:var(--a);border-color:var(--a);opacity:.5}
+.pvR-node.next .d{width:13px;height:13px;background:var(--a);border-color:color-mix(in srgb,var(--a) 35%,transparent);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--a) 16%,transparent);animation:pvR-pulse 2.4s ease-in-out infinite}
+.pvR-node .n{font-size:11px;font-weight:700;color:var(--mut);white-space:nowrap}
+.pvR-node.next .n,.pvR-node.next .t{color:var(--a);font-weight:900}
+@keyframes pvR-pulse{0%,100%{box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 20%,transparent)}50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--a) 3%,transparent)}}
+.pvR-verse{position:relative;z-index:1;padding:12px 18px;margin:10px 12px;border:1px solid var(--line);border-radius:16px;
+  background:color-mix(in srgb,var(--field) 65%,transparent);display:flex;flex-direction:column;justify-content:center;text-align:center;gap:1px}
+.pvR-bas{font-family:'Amiri Quran',Cairo,serif;color:var(--a);font-size:14px;font-weight:700}
+.pvR-ayah{font-family:'Amiri Quran',Cairo,serif;font-size:18px;line-height:1.95;color:var(--tx);transition:opacity .26s ease}
+.pvR-meta{display:flex;align-items:center;justify-content:center;gap:7px;font-size:10.5px;font-weight:700;color:var(--mut)}
+.pvR-meta b{color:var(--a);font-weight:800}
+.pvR-meta i{width:3px;height:3px;border-radius:50%;background:var(--mut);opacity:.55;display:block}
+.pvR-meta span{transition:opacity .26s ease}
+@media(max-width:899px){
+  .pvRail{grid-template-columns:minmax(0,1fr)}
+  .pvR-sep{height:1px;background:linear-gradient(90deg,transparent,var(--line) 10%,var(--line) 90%,transparent)}
+  .pvR-sep:after{display:none}
+  .pvR-clock{padding:14px 15px 8px;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:5px}
+  .pvR-hm{font-size:34px}
+  .pvR-sec{font-size:12px;margin-top:3px}
+  .pvR-date{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:1px 8px}
+  .pvR-greg{font-size:11.5px}.pvR-hij{font-size:11px}.pvR-city{font-size:11px}
+  .pvR-pray{padding:6px 12px 12px;gap:6px}
+  .pvR-ph{font-size:11px}
+  .pvR-rail{padding-top:0}
+  .pvR-line,.pvR-fill{top:26px}
+  .pvR-node{grid-template-rows:16px 16px 15px}
+  .pvR-node .t{font-size:11px}
+  .pvR-node .n{font-size:10.5px}
+  .pvR-verse{padding:10px 14px;margin:8px 10px}
+  .pvR-ayah{font-size:16px;line-height:1.9}
+  .pvR-bas{font-size:13px}
+}
+@media(max-width:600px){
+  #s-vee{flex-wrap:wrap}
+  #s-vee button{flex:1 1 calc(33.333% - 4px);min-width:0}
+}
+
 </style>
 <style id="v3css">
 .mrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
@@ -1388,6 +1478,8 @@ html[dir=ltr] #utoast .ut-bar{transform-origin:left}
     <div class="tabp" id="tab-look">
       <label style="margin-top:0" data-ar="الشكل" data-en="Look">الشكل</label>
       <div class="seg lookgrid" id="s-look"></div>
+      <label data-ar="شكل الهيدر" data-en="Header">شكل الهيدر</label>
+      <div class="seg" id="s-hdr"></div>
       <label data-ar="الشفافية" data-en="Transparency">الشفافية</label>
       <div class="glrow"><span id="gl-lo">0</span><input type="range" id="s-glass" min="0" max="100" step="1" oninput="glassLive(this.value)" onchange="glassSave(this.value)"><span id="gl-v">50%</span></div>
       <label data-ar="الوضع" data-en="Theme">الوضع</label>
@@ -1406,6 +1498,8 @@ html[dir=ltr] #utoast .ut-bar{transform-origin:left}
     <div class="tabp" id="tab-show">
       <label data-ar="الآية المعروضة" data-en="Displayed verse" style="margin-top:0">الآية المعروضة</label>
       <select id="s-verse" onchange="setPref('verse',this.value)"></select>
+      <label data-ar="تغيير الآية" data-en="Verse changes">تغيير الآية</label>
+      <div class="seg" id="s-vee"></div>
       <div style="height:6px"></div>
       <div id="s-toggles"></div>
     </div>
@@ -1642,6 +1736,7 @@ function applyPrefs(){
   var vp=document.getElementById('verse-panel'),pp=document.getElementById('prayer-panel');
   if(vp)vp.style.display=PREFS.showVerse?'':'none';
   if(pp)pp.style.display=PREFS.showPrayers?'':'none';
+  var _pr=document.getElementById('pvRail');if(_pr){_pr.dataset.p=PREFS.showPrayers?'1':'0';_pr.dataset.v=PREFS.showVerse?'1':'0'}
   
   var hj=document.getElementById('d-hijri');if(hj)hj.style.display=PREFS.showHijri?'':'none';
   applyFieldOrder();
@@ -1662,7 +1757,8 @@ var TZ_CITIES = {'Cairo':'القاهرة','Luxor':'الأقصر','Esna':'إسن�
 var PR_NAMES = [['الفجر','Fajr','Fajr'],['الشروق','Sunrise','Sunrise'],['الظهر','Dhuhr','Dhuhr'],['العصر','Asr','Asr'],['المغرب','Maghrib','Maghrib'],['العشاء','Isha','Isha']];
 var PRAYERS = null;
 
-function fmt(n){ return (+n||0).toLocaleString('en-US',{maximumFractionDigits:2}); }
+var NFMT=(typeof Intl!=='undefined'&&Intl.NumberFormat)?new Intl.NumberFormat('en-US',{maximumFractionDigits:2}):null;
+function fmt(n){ var v=+n||0; return NFMT?NFMT.format(v):v.toLocaleString('en-US',{maximumFractionDigits:2}); }
 function allTypes(){ return TYPES; }
 function tFind(key){ return allTypes().find(function(x){return x[0]===key}); }
 function tName(key){ var t=tFind(key); if(t)return LANG==='ar'?t[1]:t[2]; var r=removedFind(key); return r?((LANG==='ar'?r.ar:r.en)||r.ar||key):key; }
@@ -1684,6 +1780,7 @@ function tick(){
   document.getElementById('d-hijri').textContent=now.toLocaleDateString(loc+'-u-ca-islamic',{day:'numeric',month:'long',year:'numeric',timeZone:info.tz});
   document.getElementById('d-time').textContent=now.toLocaleTimeString(loc,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:!PREFS.hour24,timeZone:info.tz});
   document.getElementById('d-tz').textContent=LANG==='ar'?CITY.ar:CITY.en;
+  try{railTick()}catch(e){}
 }
 
 /* ---------- prayers: geolocation -> city name via reverse geocode; fallback Esna ---------- */
@@ -1747,7 +1844,7 @@ function renderPrayers(){
 
 
 /* ---------- verse: pick one or auto-rotate with each prayer ---------- */
-var VERSES=[{"id": "v1", "ar": "﴿وَمَن يَتَّقِ ٱللَّهَ يَجْعَل لَّهُۥ مَخْرَجًۭا ۝ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ﴾", "en": "“And whoever is mindful of Allah, He will make a way out for them, and provide for them from sources they could never imagine.”", "ra": "سورة الطلاق ٢–٣", "re": "At-Talaq 65:2–3"}, {"id": "v2", "ar": "﴿وَمَا مِن دَآبَّةٍۢ فِى ٱلْأَرْضِ إِلَّا عَلَى ٱللَّهِ رِزْقُهَا وَيَعْلَمُ مُسْتَقَرَّهَا وَمُسْتَوْدَعَهَا ۚ كُلٌّۭ فِى كِتَٰبٍۢ مُّبِينٍۢ﴾", "en": "﴿وَمَا مِن دَآبَّةٍۢ فِى ٱلْأَرْضِ إِلَّا عَلَى ٱللَّهِ رِزْقُهَا وَيَعْلَمُ مُسْتَقَرَّهَا وَمُسْتَوْدَعَهَا ۚ كُلٌّۭ فِى كِتَٰبٍۢ مُّبِينٍۢ﴾", "ra": "سورة هود ٦", "re": "Hud 11:6"}, {"id": "v3", "ar": "﴿وَفِى ٱلسَّمَآءِ رِزْقُكُمْ وَمَا تُوعَدُونَ﴾", "en": "﴿وَفِى ٱلسَّمَآءِ رِزْقُكُمْ وَمَا تُوعَدُونَ﴾", "ra": "سورة الذاريات ٢٢", "re": "Adh-Dhariyat 51:22"}, {"id": "v4", "ar": "﴿إِنَّ ٱللَّهَ هُوَ ٱلرَّزَّاقُ ذُو ٱلْقُوَّةِ ٱلْمَتِينُ﴾", "en": "﴿إِنَّ ٱللَّهَ هُوَ ٱلرَّزَّاقُ ذُو ٱلْقُوَّةِ ٱلْمَتِينُ﴾", "ra": "سورة الذاريات ٥٨", "re": "Adh-Dhariyat 51:58"}, {"id": "v5", "ar": "﴿هُوَ ٱلَّذِى جَعَلَ لَكُمُ ٱلْأَرْضَ ذَلُولًۭا فَٱمْشُوا۟ فِى مَنَاكِبِهَا وَكُلُوا۟ مِن رِّزْقِهِۦ ۖ وَإِلَيْهِ ٱلنُّشُورُ﴾", "en": "﴿هُوَ ٱلَّذِى جَعَلَ لَكُمُ ٱلْأَرْضَ ذَلُولًۭا فَٱمْشُوا۟ فِى مَنَاكِبِهَا وَكُلُوا۟ مِن رِّزْقِهِۦ ۖ وَإِلَيْهِ ٱلنُّشُورُ﴾", "ra": "سورة الملك ١٥", "re": "Al-Mulk 67:15"}, {"id": "v6", "ar": "﴿فَإِذَا قُضِيَتِ ٱلصَّلَوٰةُ فَٱنتَشِرُوا۟ فِى ٱلْأَرْضِ وَٱبْتَغُوا۟ مِن فَضْلِ ٱللَّهِ وَٱذْكُرُوا۟ ٱللَّهَ كَثِيرًۭا لَّعَلَّكُمْ تُفْلِحُونَ﴾", "en": "﴿فَإِذَا قُضِيَتِ ٱلصَّلَوٰةُ فَٱنتَشِرُوا۟ فِى ٱلْأَرْضِ وَٱبْتَغُوا۟ مِن فَضْلِ ٱللَّهِ وَٱذْكُرُوا۟ ٱللَّهَ كَثِيرًۭا لَّعَلَّكُمْ تُفْلِحُونَ﴾", "ra": "سورة الجمعة ١٠", "re": "Al-Jumu'ah 62:10"}, {"id": "v7", "ar": "﴿وَأَن لَّيْسَ لِلْإِنسَٰنِ إِلَّا مَا سَعَىٰ ۝ وَأَنَّ سَعْيَهُۥ سَوْفَ يُرَىٰ﴾", "en": "﴿وَأَن لَّيْسَ لِلْإِنسَٰنِ إِلَّا مَا سَعَىٰ ۝ وَأَنَّ سَعْيَهُۥ سَوْفَ يُرَىٰ﴾", "ra": "سورة النجم ٣٩–٤٠", "re": "An-Najm 53:39–40"}, {"id": "v8", "ar": "﴿وَكَأَيِّن مِّن دَآبَّةٍۢ لَّا تَحْمِلُ رِزْقَهَا ٱللَّهُ يَرْزُقُهَا وَإِيَّاكُمْ ۚ وَهُوَ ٱلسَّمِيعُ ٱلْعَلِيمُ﴾", "en": "﴿وَكَأَيِّن مِّن دَآبَّةٍۢ لَّا تَحْمِلُ رِزْقَهَا ٱللَّهُ يَرْزُقُهَا وَإِيَّاكُمْ ۚ وَهُوَ ٱلسَّمِيعُ ٱلْعَلِيمُ﴾", "ra": "سورة العنكبوت ٦٠", "re": "Al-Ankabut 29:60"}, {"id": "v9", "ar": "﴿وَأْمُرْ أَهْلَكَ بِٱلصَّلَوٰةِ وَٱصْطَبِرْ عَلَيْهَا ۖ لَا نَسْـَٔلُكَ رِزْقًۭا ۖ نَّحْنُ نَرْزُقُكَ ۗ وَٱلْعَٰقِبَةُ لِلتَّقْوَىٰ﴾", "en": "﴿وَأْمُرْ أَهْلَكَ بِٱلصَّلَوٰةِ وَٱصْطَبِرْ عَلَيْهَا ۖ لَا نَسْـَٔلُكَ رِزْقًۭا ۖ نَّحْنُ نَرْزُقُكَ ۗ وَٱلْعَٰقِبَةُ لِلتَّقْوَىٰ﴾", "ra": "سورة طه ١٣٢", "re": "Ta-Ha 20:132"}, {"id": "v10", "ar": "﴿إِنَّ رَبَّكَ يَبْسُطُ ٱلرِّزْقَ لِمَن يَشَآءُ وَيَقْدِرُ ۚ إِنَّهُۥ كَانَ بِعِبَادِهِۦ خَبِيرًۢا بَصِيرًۭا﴾", "en": "﴿إِنَّ رَبَّكَ يَبْسُطُ ٱلرِّزْقَ لِمَن يَشَآءُ وَيَقْدِرُ ۚ إِنَّهُۥ كَانَ بِعِبَادِهِۦ خَبِيرًۢا بَصِيرًۭا﴾", "ra": "سورة الإسراء ٣٠", "re": "Al-Isra 17:30"}, {"id": "v11", "ar": "﴿قُلْ إِنَّ رَبِّى يَبْسُطُ ٱلرِّزْقَ لِمَن يَشَآءُ مِنْ عِبَادِهِۦ وَيَقْدِرُ لَهُۥ ۚ وَمَآ أَنفَقْتُم مِّن شَىْءٍۢ فَهُوَ يُخْلِفُهُۥ ۖ وَهُوَ خَيْرُ ٱلرَّٰزِقِينَ﴾", "en": "﴿قُلْ إِنَّ رَبِّى يَبْسُطُ ٱلرِّزْقَ لِمَن يَشَآءُ مِنْ عِبَادِهِۦ وَيَقْدِرُ لَهُۥ ۚ وَمَآ أَنفَقْتُم مِّن شَىْءٍۢ فَهُوَ يُخْلِفُهُۥ ۖ وَهُوَ خَيْرُ ٱلرَّٰزِقِينَ﴾", "ra": "سورة سبأ ٣٩", "re": "Saba 34:39"}, {"id": "v12", "ar": "﴿وَقُلِ ٱعْمَلُوا۟ فَسَيَرَى ٱللَّهُ عَمَلَكُمْ وَرَسُولُهُۥ وَٱلْمُؤْمِنُونَ﴾", "en": "﴿وَقُلِ ٱعْمَلُوا۟ فَسَيَرَى ٱللَّهُ عَمَلَكُمْ وَرَسُولُهُۥ وَٱلْمُؤْمِنُونَ﴾", "ra": "سورة التوبة ١٠٥ (جزء)", "re": "At-Tawbah 9:105 (part)"}, {"id": "v13", "ar": "﴿فَقُلْتُ ٱسْتَغْفِرُوا۟ رَبَّكُمْ إِنَّهُۥ كَانَ غَفَّارًۭا ۝ يُرْسِلِ ٱلسَّمَآءَ عَلَيْكُم مِّدْرَارًۭا ۝ وَيُمْدِدْكُم بِأَمْوَٰلٍۢ وَبَنِينَ وَيَجْعَل لَّكُمْ جَنَّٰتٍۢ وَيَجْعَل لَّكُمْ أَنْهَٰرًۭا﴾", "en": "﴿فَقُلْتُ ٱسْتَغْفِرُوا۟ رَبَّكُمْ إِنَّهُۥ كَانَ غَفَّارًۭا ۝ يُرْسِلِ ٱلسَّمَآءَ عَلَيْكُم مِّدْرَارًۭا ۝ وَيُمْدِدْكُم بِأَمْوَٰلٍۢ وَبَنِينَ وَيَجْعَل لَّكُمْ جَنَّٰتٍۢ وَيَجْعَل لَّكُمْ أَنْهَٰرًۭا﴾", "ra": "سورة نوح ١٠–١٢", "re": "Nuh 71:10–12"}];
+var VERSES=[{"id": "v1", "ar": "﴿وَمَن يَتَّقِ ٱللَّهَ يَجْعَل لَّهُۥ مَخْرَجًۭا ۝ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ﴾", "en": "“And whoever is mindful of Allah, He will make a way out for them, and provide for them from sources they could never imagine.”", "ra": "سورة الطلاق ٢–٣", "re": "At-Talaq 65:2–3"}, {"id": "v2", "ar": "﴿وَمَا مِن دَآبَّةٍۢ فِى ٱلْأَرْضِ إِلَّا عَلَى ٱللَّهِ رِزْقُهَا وَيَعْلَمُ مُسْتَقَرَّهَا وَمُسْتَوْدَعَهَا ۚ كُلٌّۭ فِى كِتَٰبٍۢ مُّبِينٍۢ﴾", "en": "﴿وَمَا مِن دَآبَّةٍۢ فِى ٱلْأَرْضِ إِلَّا عَلَى ٱللَّهِ رِزْقُهَا وَيَعْلَمُ مُسْتَقَرَّهَا وَمُسْتَوْدَعَهَا ۚ كُلٌّۭ فِى كِتَٰبٍۢ مُّبِينٍۢ﴾", "ra": "سورة هود ٦", "re": "Hud 11:6"}, {"id": "v3", "ar": "﴿وَفِى ٱلسَّمَآءِ رِزْقُكُمْ وَمَا تُوعَدُونَ﴾", "en": "﴿وَفِى ٱلسَّمَآءِ رِزْقُكُمْ وَمَا تُوعَدُونَ﴾", "ra": "سورة الذاريات ٢٢", "re": "Adh-Dhariyat 51:22"}, {"id": "v4", "ar": "﴿إِنَّ ٱللَّهَ هُوَ ٱلرَّزَّاقُ ذُو ٱلْقُوَّةِ ٱلْمَتِينُ﴾", "en": "﴿إِنَّ ٱللَّهَ هُوَ ٱلرَّزَّاقُ ذُو ٱلْقُوَّةِ ٱلْمَتِينُ﴾", "ra": "سورة الذاريات ٥٨", "re": "Adh-Dhariyat 51:58"}, {"id": "v5", "ar": "﴿هُوَ ٱلَّذِى جَعَلَ لَكُمُ ٱلْأَرْضَ ذَلُولًۭا فَٱمْشُوا۟ فِى مَنَاكِبِهَا وَكُلُوا۟ مِن رِّزْقِهِۦ ۖ وَإِلَيْهِ ٱلنُّشُورُ﴾", "en": "﴿هُوَ ٱلَّذِى جَعَلَ لَكُمُ ٱلْأَرْضَ ذَلُولًۭا فَٱمْشُوا۟ فِى مَنَاكِبِهَا وَكُلُوا۟ مِن رِّزْقِهِۦ ۖ وَإِلَيْهِ ٱلنُّشُورُ﴾", "ra": "سورة الملك ١٥", "re": "Al-Mulk 67:15"}, {"id": "v6", "ar": "﴿فَإِذَا قُضِيَتِ ٱلصَّلَوٰةُ فَٱنتَشِرُوا۟ فِى ٱلْأَرْضِ وَٱبْتَغُوا۟ مِن فَضْلِ ٱللَّهِ وَٱذْكُرُوا۟ ٱللَّهَ كَثِيرًۭا لَّعَلَّكُمْ تُفْلِحُونَ﴾", "en": "﴿فَإِذَا قُضِيَتِ ٱلصَّلَوٰةُ فَٱنتَشِرُوا۟ فِى ٱلْأَرْضِ وَٱبْتَغُوا۟ مِن فَضْلِ ٱللَّهِ وَٱذْكُرُوا۟ ٱللَّهَ كَثِيرًۭا لَّعَلَّكُمْ تُفْلِحُونَ﴾", "ra": "سورة الجمعة ١٠", "re": "Al-Jumu'ah 62:10"}, {"id": "v7", "ar": "﴿وَأَن لَّيْسَ لِلْإِنسَٰنِ إِلَّا مَا سَعَىٰ ۝ وَأَنَّ سَعْيَهُۥ سَوْفَ يُرَىٰ﴾", "en": "﴿وَأَن لَّيْسَ لِلْإِنسَٰنِ إِلَّا مَا سَعَىٰ ۝ وَأَنَّ سَعْيَهُۥ سَوْفَ يُرَىٰ﴾", "ra": "سورة النجم ٣٩–٤٠", "re": "An-Najm 53:39–40"}, {"id": "v8", "ar": "﴿وَكَأَيِّن مِّن دَآبَّةٍۢ لَّا تَحْمِلُ رِزْقَهَا ٱللَّهُ يَرْزُقُهَا وَإِيَّاكُمْ ۚ وَهُوَ ٱلسَّمِيعُ ٱلْعَلِيمُ﴾", "en": "﴿وَكَأَيِّن مِّن دَآبَّةٍۢ لَّا تَحْمِلُ رِزْقَهَا ٱللَّهُ يَرْزُقُهَا وَإِيَّاكُمْ ۚ وَهُوَ ٱلسَّمِيعُ ٱلْعَلِيمُ﴾", "ra": "سورة العنكبوت ٦٠", "re": "Al-Ankabut 29:60"}, {"id": "v9", "ar": "﴿وَأْمُرْ أَهْلَكَ بِٱلصَّلَوٰةِ وَٱصْطَبِرْ عَلَيْهَا ۖ لَا نَسْـَٔلُكَ رِزْقًۭا ۖ نَّحْنُ نَرْزُقُكَ ۗ وَٱلْعَٰقِبَةُ لِلتَّقْوَىٰ﴾", "en": "﴿وَأْمُرْ أَهْلَكَ بِٱلصَّلَوٰةِ وَٱصْطَبِرْ عَلَيْهَا ۖ لَا نَسْـَٔلُكَ رِزْقًۭا ۖ نَّحْنُ نَرْزُقُكَ ۗ وَٱلْعَٰقِبَةُ لِلتَّقْوَىٰ﴾", "ra": "سورة طه ١٣٢", "re": "Ta-Ha 20:132"}, {"id": "v10", "ar": "﴿إِنَّ رَبَّكَ يَبْسُطُ ٱلرِّزْقَ لِمَن يَشَآءُ وَيَقْدِرُ ۚ إِنَّهُۥ كَانَ بِعِبَادِهِۦ خَبِيرًۢا بَصِيرًۭا﴾", "en": "﴿إِنَّ رَبَّكَ يَبْسُطُ ٱلرِّزْقَ لِمَن يَشَآءُ وَيَقْدِرُ ۚ إِنَّهُۥ كَانَ بِعِبَادِهِۦ خَبِيرًۢا بَصِيرًۭا﴾", "ra": "سورة الإسراء ٣٠", "re": "Al-Isra 17:30"}, {"id": "v11", "ar": "﴿قُلْ إِنَّ رَبِّى يَبْسُطُ ٱلرِّزْقَ لِمَن يَشَآءُ مِنْ عِبَادِهِۦ وَيَقْدِرُ لَهُۥ ۚ وَمَآ أَنفَقْتُم مِّن شَىْءٍۢ فَهُوَ يُخْلِفُهُۥ ۖ وَهُوَ خَيْرُ ٱلرَّٰزِقِينَ﴾", "en": "﴿قُلْ إِنَّ رَبِّى يَبْسُطُ ٱلرِّزْقَ لِمَن يَشَآءُ مِنْ عِبَادِهِۦ وَيَقْدِرُ لَهُۥ ۚ وَمَآ أَنفَقْتُم مِّن شَىْءٍۢ فَهُوَ يُخْلِفُهُۥ ۖ وَهُوَ خَيْرُ ٱلرَّٰزِقِينَ﴾", "ra": "سورة سبأ ٣٩", "re": "Saba 34:39"}, {"id": "v12", "ar": "﴿وَقُلِ ٱعْمَلُوا۟ فَسَيَرَى ٱللَّهُ عَمَلَكُمْ وَرَسُولُهُۥ وَٱلْمُؤْمِنُونَ﴾", "en": "﴿وَقُلِ ٱعْمَلُوا۟ فَسَيَرَى ٱللَّهُ عَمَلَكُمْ وَرَسُولُهُۥ وَٱلْمُؤْمِنُونَ﴾", "ra": "سورة التوبة ١٠٥ (جزء)", "re": "At-Tawbah 9:105 (part)"}, {"id": "v13", "ar": "﴿فَقُلْتُ ٱسْتَغْفِرُوا۟ رَبَّكُمْ إِنَّهُۥ كَانَ غَفَّارًۭا ۝ يُرْسِلِ ٱلسَّمَآءَ عَلَيْكُم مِّدْرَارًۭا ۝ وَيُمْدِدْكُم بِأَمْوَٰلٍۢ وَبَنِينَ وَيَجْعَل لَّكُمْ جَنَّٰتٍۢ وَيَجْعَل لَّكُمْ أَنْهَٰرًۭا﴾", "en": "﴿فَقُلْتُ ٱسْتَغْفِرُوا۟ رَبَّكُمْ إِنَّهُۥ كَانَ غَفَّارًۭا ۝ يُرْسِلِ ٱلسَّمَآءَ عَلَيْكُم مِّدْرَارًۭا ۝ وَيُمْدِدْكُم بِأَمْوَٰلٍۢ وَبَنِينَ وَيَجْعَل لَّكُمْ جَنَّٰتٍۢ وَيَجْعَل لَّكُمْ أَنْهَٰرًۭا﴾", "ra": "سورة نوح ١٠–١٢", "re": "Nuh 71:10–12"}, {"id": "v14", "ar": "﴿وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ ۚ وَمَن يَتَوَكَّلْ عَلَى ٱللَّهِ فَهُوَ حَسْبُهُۥٓ ۚ إِنَّ ٱللَّهَ بَٰلِغُ أَمْرِهِۦ ۚ قَدْ جَعَلَ ٱللَّهُ لِكُلِّ شَىْءٍۢ قَدْرًۭا﴾", "en": "And will provide for him from where he does not expect. And whoever relies upon Allah - then He is sufficient for him. Indeed, Allah will accomplish His purpose. Allah has already set for everything a [decreed] extent.", "ra": "سورة الطلاق ٣", "re": "At-Talaq 65:3"}, {"id": "v15", "ar": "﴿مَّثَلُ ٱلَّذِينَ يُنفِقُونَ أَمْوَٰلَهُمْ فِى سَبِيلِ ٱللَّهِ كَمَثَلِ حَبَّةٍ أَنۢبَتَتْ سَبْعَ سَنَابِلَ فِى كُلِّ سُنۢبُلَةٍۢ مِّا۟ئَةُ حَبَّةٍۢ ۗ وَٱللَّهُ يُضَٰعِفُ لِمَن يَشَآءُ ۗ وَٱللَّهُ وَٰسِعٌ عَلِيمٌ﴾", "en": "The example of those who spend their wealth in the way of Allah is like a seed [of grain] which grows seven spikes; in each spike is a hundred grains. And Allah multiplies [His reward] for whom He wills. And Allah is all-Encompassing and Knowing.", "ra": "سورة البقرة ٢٦١", "re": "Al-Baqarah 2:261"}, {"id": "v16", "ar": "﴿وَإِذْ تَأَذَّنَ رَبُّكُمْ لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ ۖ وَلَئِن كَفَرْتُمْ إِنَّ عَذَابِى لَشَدِيدٌۭ﴾", "en": "And [remember] when your Lord proclaimed, 'If you are grateful, I will surely increase you [in favor]; but if you deny, indeed, My punishment is severe.'", "ra": "سورة إبراهيم ٧", "re": "Ibrahim 14:7"}, {"id": "v17", "ar": "﴿وَٱلَّذِينَ جَٰهَدُوا۟ فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا ۚ وَإِنَّ ٱللَّهَ لَمَعَ ٱلْمُحْسِنِينَ﴾", "en": "And those who strive for Us - We will surely guide them to Our ways. And indeed, Allah is with the doers of good.", "ra": "سورة العنكبوت ٦٩", "re": "Al-Ankabut 29:69"}, {"id": "v18", "ar": "﴿فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا﴾", "en": "For indeed, with hardship [will be] ease.", "ra": "سورة الشرح ٥", "re": "Ash-Sharh 94:5"}, {"id": "v19", "ar": "﴿لِيُنفِقْ ذُو سَعَةٍۢ مِّن سَعَتِهِۦ ۖ وَمَن قُدِرَ عَلَيْهِ رِزْقُهُۥ فَلْيُنفِقْ مِمَّآ ءَاتَىٰهُ ٱللَّهُ ۚ لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا مَآ ءَاتَىٰهَا ۚ سَيَجْعَلُ ٱللَّهُ بَعْدَ عُسْرٍۢ يُسْرًۭا﴾", "en": "Let a man of wealth spend from his wealth, and he whose provision is restricted - let him spend from what Allah has given him. Allah does not charge a soul except [according to] what He has given it. Allah will bring about, after hardship, ease.", "ra": "سورة الطلاق ٧", "re": "At-Talaq 65:7"}, {"id": "v20", "ar": "﴿فَإِذَا قُضِيَتِ ٱلصَّلَوٰةُ فَٱنتَشِرُوا۟ فِى ٱلْأَرْضِ وَٱبْتَغُوا۟ مِن فَضْلِ ٱللَّهِ وَٱذْكُرُوا۟ ٱللَّهَ كَثِيرًۭا لَّعَلَّكُمْ تُفْلِحُونَ﴾", "en": "And when the prayer has been concluded, disperse within the land and seek from the bounty of Allah, and remember Allah often that you may succeed.", "ra": "سورة الجمعة ١٠", "re": "Al-Jumu'ah 62:10"}, {"id": "v21", "ar": "﴿مَا عِندَكُمْ يَنفَدُ ۖ وَمَا عِندَ ٱللَّهِ بَاقٍۢ ۗ وَلَنَجْزِيَنَّ ٱلَّذِينَ صَبَرُوٓا۟ أَجْرَهُم بِأَحْسَنِ مَا كَانُوا۟ يَعْمَلُونَ﴾", "en": "Whatever you have will end, but what Allah has is lasting. And We will surely give those who were patient their reward according to the best of what they used to do.", "ra": "سورة النحل ٩٦", "re": "An-Nahl 16:96"}, {"id": "v22", "ar": "﴿وَإِن يُرِيدُوٓا۟ أَن يَخْدَعُوكَ فَإِنَّ حَسْبَكَ ٱللَّهُ ۚ هُوَ ٱلَّذِىٓ أَيَّدَكَ بِنَصْرِهِۦ وَبِٱلْمُؤْمِنِينَ﴾", "en": "But if they intend to deceive you - then sufficient for you is Allah. It is He who supported you with His help and with the believers", "ra": "سورة الأنفال ٦٢", "re": "Al-Anfal 8:62"}, {"id": "v23", "ar": "﴿ٱلَّذِينَ قَالَ لَهُمُ ٱلنَّاسُ إِنَّ ٱلنَّاسَ قَدْ جَمَعُوا۟ لَكُمْ فَٱخْشَوْهُمْ فَزَادَهُمْ إِيمَٰنًۭا وَقَالُوا۟ حَسْبُنَا ٱللَّهُ وَنِعْمَ ٱلْوَكِيلُ﴾", "en": "Those to whom hypocrites said, \"Indeed, the people have gathered against you, so fear them.\" But it [merely] increased them in faith, and they said, \"Sufficient for us is Allah, and [He is] the best Disposer of affairs.\"", "ra": "سورة آل عمران ١٧٣", "re": "Aal-Imran 3:173"}, {"id": "v24", "ar": "﴿وَقَالَ رَبُّكُمُ ٱدْعُونِىٓ أَسْتَجِبْ لَكُمْ ۚ إِنَّ ٱلَّذِينَ يَسْتَكْبِرُونَ عَنْ عِبَادَتِى سَيَدْخُلُونَ جَهَنَّمَ دَاخِرِينَ﴾", "en": "And your Lord says, \"Call upon Me; I will respond to you.\" Indeed, those who disdain My worship will enter Hell [rendered] contemptible.", "ra": "سورة غافر ٦٠", "re": "Ghafir 40:60"}, {"id": "v25", "ar": "﴿وَإِذَا سَأَلَكَ عِبَادِى عَنِّى فَإِنِّى قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ ٱلدَّاعِ إِذَا دَعَانِ ۖ فَلْيَسْتَجِيبُوا۟ لِى وَلْيُؤْمِنُوا۟ بِى لَعَلَّهُمْ يَرْشُدُونَ﴾", "en": "And when My servants ask you, [O Muhammad], concerning Me - indeed I am near. I respond to the invocation of the supplicant when he calls upon Me. So let them respond to Me [by obedience] and believe in Me that they may be [rightly] guided.", "ra": "سورة البقرة ١٨٦", "re": "Al-Baqarah 2:186"}, {"id": "v26", "ar": "﴿ٱلَّذِينَ ءَامَنُوا۟ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ﴾", "en": "Those who have believed and whose hearts are assured by the remembrance of Allah. Unquestionably, by the remembrance of Allah hearts are assured.", "ra": "سورة الرعد ٢٨", "re": "Ar-Ra'd 13:28"}, {"id": "v27", "ar": "﴿إِنَّ ٱللَّهَ هُوَ ٱلرَّزَّاقُ ذُو ٱلْقُوَّةِ ٱلْمَتِينُ﴾", "en": "Indeed, it is Allah who is the [continual] Provider, the firm possessor of strength.", "ra": "سورة الذاريات ٥٨", "re": "Adh-Dhariyat 51:58"}];
 var VK=null;
 function verseDayNum(d){return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)}
 function verseAutoIndex(){
@@ -1758,17 +1855,18 @@ function verseAutoIndex(){
   return (((verseDayNum(day)*5+cur)%VERSES.length)+VERSES.length)%VERSES.length;
 }
 function currentVerse(){
-  var p=PREFS.verse;
-  if(p==='auto')return VERSES[verseAutoIndex()];
-  for(var i=0;i<VERSES.length;i++)if(VERSES[i].id===p)return VERSES[i];
-  return VERSES[0];
+  var p=PREFS.verse,st=(typeof VERSE_STEP==='number'?VERSE_STEP:0),i0=0;
+  if(p==='auto')i0=verseAutoIndex();
+  else{for(var i=0;i<VERSES.length;i++)if(VERSES[i].id===p){i0=i;break}}
+  if(!st&&p!=='auto')return VERSES[i0];
+  return VERSES[(i0+st)%VERSES.length];
 }
 function renderVerse(){
   var a=document.querySelector('#verse-panel .ayah'),r=document.querySelector('#verse-panel .ayah-ref');if(!a||!r)return;
   var v=currentVerse();if(VK===v.id)return;
   var first=VK===null;VK=v.id;
   var put=function(){a.setAttribute('data-ar',v.ar);a.setAttribute('data-en',v.en);r.setAttribute('data-ar',v.ra);r.setAttribute('data-en',v.re);
-    a.innerHTML=LANG==='ar'?v.ar:v.en;r.innerHTML=LANG==='ar'?v.ra:v.re};
+    a.innerHTML=LANG==='ar'?v.ar:v.en;r.innerHTML=LANG==='ar'?v.ra:v.re;try{railVerse()}catch(e){}};
   if(first){put();return}
   a.style.opacity=0;r.style.opacity=0;
   setTimeout(function(){put();a.style.opacity=1;r.style.opacity=1},260);
@@ -1781,6 +1879,7 @@ function fillVerseSel(){
     return '<option value="'+v.id+'"'+(sel===v.id?' selected':'')+'>'+(ar?v.ra:v.re)+' — '+t+'…</option>'}).join('');
 }
 setInterval(renderVerse,30000);
+setTimeout(function(){try{scheduleVerse()}catch(e){}},0);
 /* ---------- state ---------- */
 var dayDate=new Date();
 var viewMonth=new Date(); viewMonth.setDate(1);
@@ -1980,6 +2079,10 @@ function renderSettings(){
   document.getElementById('s-lang').innerHTML=[['ar','العربية'],['en','English']].map(function(x){return '<button class="'+(LANG===x[0]?'on':'')+'" onclick="setLang(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');
   var tg=[['showVerse',ar?'عرض الآية':'Show the verse'],['showPrayers',ar?'عرض مواقيت الصلاة':'Show prayer times'],['showHijri',ar?'عرض التاريخ الهجري':'Show Hijri date'],['hour24',ar?'نظام 24 ساعة':'24-hour time'],['showCancelled',ar?'عرض العمليات الملغاة':'Show cancelled entries']];
   fillVerseSel();
+  var hd=document.getElementById('s-hdr');
+  if(hd)hd.innerHTML=[['rail',ar?'شريط علوي':'Top rail'],['classic',ar?'الحالي':'Classic']].map(function(x){return '<button class="'+((PREFS.hdr||'rail')===x[0]?'on':'')+'" onclick="setHdr(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');
+  var ve=document.getElementById('s-vee');
+  if(ve)ve.innerHTML=[['prayer',ar?'مع كل صلاة':'Each prayer'],['1',ar?'دقيقة':'1 min'],['5',ar?'٥ دقايق':'5 min'],['10',ar?'١٠ دقايق':'10 min'],['30',ar?'٣٠ دقيقة':'30 min'],['60',ar?'ساعة':'1 hour']].map(function(x){return '<button class="'+((PREFS.verseEvery||'prayer')===x[0]?'on':'')+'" onclick="setVerseEvery(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');
   document.getElementById('s-toggles').innerHTML=tg.map(function(x){var on=x[0]==='hour24'?!!PREFS.hour24:PREFS[x[0]]!==false;return '<div class="srow"><div class="nm"><b>'+x[1]+'</b></div><button class="tgl'+(on?' on':'')+'" onclick="setPref(\''+x[0]+'\','+(!on)+');renderSettings()"></button></div>'}).join('');
 }
 function renderCatList(){
@@ -2388,12 +2491,14 @@ function prBounds(){
   var e2=new Date(+tp[0],+tp[1]-1,+tp[2]);e2.setHours(23,59,59,999);
   return [s2,e2,s2.toLocaleDateString(loc,{day:'numeric',month:'long'})+' - '+e2.toLocaleDateString(loc,{day:'numeric',month:'long'})];
 }
+function sameMonth(d,m){return d.getFullYear()===m.getFullYear()&&d.getMonth()===m.getMonth()}
 function renderProfits(){clearTimeout(PR_T);PR_T=setTimeout(renderProfitsNow,250)}
 async function renderProfitsNow(){
   var my=++PR_SEQ;
   var b=prBounds();
   if(!b){document.getElementById('pr-label').textContent=LANG==='ar'?'اختار التاريخين':'Pick both dates';return}
-  var q=await sb.from('entries').select('*').gte('created_at',b[0].toISOString()).lte('created_at',b[1].toISOString());
+  var local=PR_MODE==='month'||(PR_MODE==='day'&&sameMonth(dayDate,viewMonth));
+  var q=local?{data:ENTRIES,error:null}:await sb.from('entries').select('*').gte('created_at',b[0].toISOString()).lte('created_at',b[1].toISOString());
   if(q.error||my!==PR_SEQ)return;
   var rows=(q.data||[]).filter(function(e){
     if((e.branch||'main')!==BRANCH||e.status==='cancelled')return false;
@@ -2830,14 +2935,26 @@ function withBar(name){
 
 
 /* ---------- v4: animated numbers, who recorded, day summary, auto new day ---------- */
+var NUMQ=[],NUMRAF=0,NUMD=450;
+function numStep(t){
+  var live=[];
+  for(var i=0;i<NUMQ.length;i++){
+    var q=NUMQ[i],p=Math.min(1,(t-q.t0)/NUMD),e=1-Math.pow(1-p,3);
+    var s1=fmt(p<1?q.from+(q.to-q.from)*e:q.to);
+    if(q.last!==s1){q.last=s1;q.el.textContent=s1}
+    if(p<1)live.push(q);
+  }
+  NUMQ=live;
+  NUMRAF=NUMQ.length?requestAnimationFrame(numStep):0;
+}
 function setNum(id,v){
   var el=document.getElementById(id);if(!el)return;
   var from=el._v==null?0:el._v;el._v=v;
   var red=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  cancelAnimationFrame(el._raf);
   if(red||from===v){el.textContent=fmt(v);return}
-  var t0=performance.now(),D=450;
-  (function step(t){var p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(v-from)*e);if(p<1)el._raf=requestAnimationFrame(step);else el.textContent=fmt(v)})(t0);
+  for(var i=NUMQ.length-1;i>=0;i--){if(NUMQ[i].el===el)NUMQ.splice(i,1)}
+  NUMQ.push({el:el,from:from,to:v,t0:performance.now()});
+  if(!NUMRAF)NUMRAF=requestAnimationFrame(numStep);
 }
 var LASTDAYKEY='';
 /* device type detection: reliable parts only (no model guessing) */
@@ -3123,11 +3240,14 @@ function walletHint(){
   if(counts&&a>s.rem)warn='<br><span style="color:var(--ex)">'+L('تنبيه: العملية دي أكبر من المتبقي من الحد الشهري ('+fmt(Math.max(0,s.rem))+')','Heads up: this is more than the remaining monthly limit ('+fmt(Math.max(0,s.rem))+')')+'</span>';
   h.innerHTML=txt+warn;
 }
+var WMAP_T=null;
+function queueWMapSave(){clearTimeout(WMAP_T);WMAP_T=setTimeout(function(){saveWMap()},900)}
 async function tagWallet(id){
   var vis=document.getElementById('ff-wallet').style.display!=='none',v=vis?vv('f-wallet'):'none',had=WMAP[id];
   if(v&&v!=='none'&&wFind(v)){WMAP[id]=v;localStorage.setItem('opa-last-wallet',v)}else delete WMAP[id];
-  if(WMAP[id]!==had)await saveWMap();
-  await loadWE();renderWalletPick();
+  if(WMAP[id]!==had)queueWMapSave();
+  /* the wallet figures are not on the save path: refresh them in the background */
+  loadWE().then(renderWalletPick,function(){});
 }
 
 /* ---------- wallets tab ---------- */
@@ -3359,7 +3479,7 @@ function undoToast(msg,fn,ms){
   var t=document.getElementById('toast');if(t)t.classList.remove('on');
   var el=document.getElementById('utoast');
   el.innerHTML='<span class="ut-m">'+ic('check')+'<span>'+esc(msg)+'</span></span><button class="ut-b" onclick="undoRun()">'+ic('undo')+'<span>'+L('تراجع','Undo')+'</span></button><i class="ut-bar" style="animation-duration:'+ms+'ms"></i>';
-  el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
+  el.classList.remove('on');requestAnimationFrame(function(){el.classList.add('on')});
   UT=setTimeout(undoHide,ms);
 }
 function undoHide(){clearTimeout(UT);var el=document.getElementById('utoast');if(el)el.classList.remove('on');UFN=null}
@@ -3681,7 +3801,17 @@ function fillQWallet(){var s=document.getElementById('q-wallet');if(!s)return;va
     try { new ResizeObserver(function () { refresh(); }).observe(document.getElementById('bnav') || document.body); }
     catch (e) {}
   }
-  setInterval(refresh, 1000);
+  /* the bar only needs re-measuring when the active tab actually changes; a blind
+     1s tick forced a layout on every frame of the second and janked typing */
+  var _lastTab = '';
+  setInterval(function () {
+    if (document.hidden) return;
+    var on = document.querySelector('#bnav button.on');
+    var key = on ? (on.getAttribute('data-v') || on.textContent || '') : '';
+    if (key === _lastTab) return;
+    _lastTab = key;
+    refresh();
+  }, 1000);
 
   function boot() {
     if (typeof BAR === 'undefined') return;
@@ -3697,6 +3827,120 @@ function fillQWallet(){var s=document.getElementById('q-wallet');if(!s)return;va
   setTimeout(boot, 1800);
 })();
 
+</script>
+<script>
+/* ===== header styles: rail (default) or the classic two panels ===== */
+var PV_PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+var PV_MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>';
+function hdrStyle(){return PREFS.hdr||'rail'}
+function setHdr(v){PREFS.hdr=v;setPref('hdr',v);applyHdr();renderSettings()}
+function applyHdr(){document.documentElement.setAttribute('data-hdr',hdrStyle());buildRail()}
+function pvFmt(t){
+  var p=String(t||'').split(':'),hh=parseInt(p[0],10)||0,mm=p[1]||'00';
+  if(PREFS.hour24)return String(hh).padStart(2,'0')+':'+mm;
+  var h12=((hh+11)%12)+1,suf=LANG==='ar'?(hh<12?'ص':'م'):(hh<12?'AM':'PM');
+  return h12+':'+mm+' '+suf;
+}
+function pvMin(t){var p=String(t||'').split(':');return (parseInt(p[0],10)||0)*60+(parseInt(p[1],10)||0)}
+function pvLeft(m){
+  var h=Math.floor(m/60),mm=Math.round(m%60);if(mm===60){h++;mm=0}
+  if(h<=0)return L('بعد '+mm+' د','in '+mm+' min');
+  return L('بعد '+h+' س '+mm+' د','in '+h+'h '+mm+'m');
+}
+function pvNext(){
+  var L2=PRAYERS||[],now=new Date(),n=now.getHours()*60+now.getMinutes(),i;
+  for(i=0;i<L2.length;i++){if(pvMin(L2[i][2])>n)break}
+  var wrap=i>=L2.length;if(wrap)i=0;
+  var nextAt=pvMin(L2[i][2])+(wrap?1440:0);
+  return {i:i,left:nextAt-n,list:L2};
+}
+function railHtml(){
+  var P=PRAYERS||[],nodes=P.map(function(p,i){
+    return '<div class="pvR-node" data-i="'+i+'"><span class="t">'+pvFmt(p[2])+'</span><span class="d"></span><span class="n">'+(LANG==='ar'?p[0]:p[1])+'</span></div>';
+  }).join('');
+  return '<div class="pvR-clock">'+
+      '<div class="pvR-time"><span class="pvR-hm" id="pvR-hm">--:--</span><span class="pvR-sec" id="pvR-sec">00</span><span class="pvR-suf" id="pvR-suf">م</span></div>'+
+      '<div class="pvR-date"><span class="pvR-greg" id="pvR-greg"></span><span class="pvR-hij" id="pvR-hij"></span>'+
+        '<span class="pvR-city">'+PV_PIN+'<span id="pvR-city"></span></span></div>'+
+    '</div>'+
+    '<div class="pvR-sep s1"></div>'+
+    '<div class="pvR-pray">'+
+      '<div class="pvR-ph"><span class="pvR-lbl">'+PV_MOON+'<span>'+L('مواقيت الصلاة','Prayer times')+'</span></span><span class="pvR-cd" id="pvR-cd"></span></div>'+
+      '<div class="pvR-rail"><div class="pvR-line"></div><div class="pvR-fill" id="pvR-fill"></div><div class="pvR-nodes" id="pvR-nodes">'+nodes+'</div></div>'+
+    '</div>'+
+    '<div class="pvR-sep"></div>'+
+    '<div class="pvR-verse"><span class="pvR-bas" id="pvR-bas"></span><span class="pvR-ayah" id="pvR-ayah"></span>'+
+      '<span class="pvR-meta"><b id="pvR-sad"></b><i></i><span id="pvR-ref"></span></span></div>';
+}
+function buildRail(){
+  var blocks=document.getElementById('blocks');if(!blocks)return;
+  var el=document.getElementById('pvRail');
+  if(hdrStyle()!=='rail'){if(el)el.parentNode.removeChild(el);return}
+  if(!el){
+    el=document.createElement('div');el.className='glass panel pvRail';el.id='pvRail';
+    el.innerHTML=railHtml();
+    blocks.parentNode.insertBefore(el,blocks);
+  }else if(!el.querySelector('.pvR-node')){
+    el.innerHTML=railHtml();
+  }
+  el.dataset.p=PREFS.showPrayers?'1':'0';
+  el.dataset.v=PREFS.showVerse?'1':'0';
+  railVerse(true);railTick();
+}
+function railVerse(now){
+  var a=document.getElementById('pvR-ayah');if(!a)return;
+  var v=currentVerse(),ar=LANG==='ar';
+  var put=function(){
+    a.textContent=ar?v.ar:v.en;
+    var r=document.getElementById('pvR-ref');if(r)r.textContent=ar?v.ra:v.re;
+    var b=document.getElementById('pvR-bas');if(b)b.textContent=ar?'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ':'In the name of Allah';
+    var s=document.getElementById('pvR-sad');if(s)s.textContent=ar?'صدق الله العظيم':'Allah has spoken the truth';
+    a.style.opacity=1;
+  };
+  if(now){put();return}
+  a.style.opacity=0;setTimeout(put,260);
+}
+function railTick(){
+  var hm=document.getElementById('pvR-hm');if(!hm)return;
+  var g=document.getElementById('d-greg'),h=document.getElementById('d-hijri'),z=document.getElementById('d-tz');
+  var d=new Date(),hh=d.getHours(),mm=String(d.getMinutes()).padStart(2,'0'),ss=String(d.getSeconds()).padStart(2,'0'),suf='';
+  if(PREFS.hour24){hm.textContent=String(hh).padStart(2,'0')+':'+mm}
+  else{hm.textContent=(((hh+11)%12)+1)+':'+mm;suf=LANG==='ar'?(hh<12?'ص':'م'):(hh<12?'AM':'PM')}
+  document.getElementById('pvR-sec').textContent=ss;
+  document.getElementById('pvR-suf').textContent=suf;
+  document.getElementById('pvR-greg').textContent=(g&&g.textContent)||'';
+  document.getElementById('pvR-hij').textContent=(h&&h.textContent)||'';
+  document.getElementById('pvR-city').textContent=(z&&z.textContent)||'';
+  var st=pvNext(),L2=st.list;
+  if(!L2.length)return;
+  document.getElementById('pvR-cd').textContent=pvLeft(st.left)+' · '+(LANG==='ar'?L2[st.i][0]:L2[st.i][1]);
+  var n=new Date().getHours()*60+new Date().getMinutes(),first=pvMin(L2[0][2]),last=pvMin(L2[L2.length-1][2]);
+  var pr=Math.max(0,Math.min(1,(n-first)/Math.max(1,last-first)));
+  document.getElementById('pvR-fill').style.width=(pr*83.3333).toFixed(2)+'%';
+  var ns=document.querySelectorAll('#pvR-nodes .pvR-node');
+  for(var i=0;i<ns.length;i++){
+    var cls=i===st.i?'next':(pvMin(L2[i][2])<=n?'done':'');
+    if(ns[i].className!=='pvR-node '+cls)ns[i].className='pvR-node '+cls;
+  }
+}
+/* verse rotation on a timer he picks (auto verse only) */
+var VERSE_STEP=0,VERSE_TIMER=null;
+function verseEveryMs(){
+  var m={'1':60000,'5':300000,'10':600000,'30':1800000,'60':3600000};
+  return m[String(PREFS.verseEvery||'prayer')]||0;
+}
+function scheduleVerse(){
+  clearInterval(VERSE_TIMER);VERSE_TIMER=null;
+  var ms=verseEveryMs();if(!ms)return;
+  VERSE_TIMER=setInterval(function(){VERSE_STEP++;try{renderVerse()}catch(e){}},ms);
+}
+function setVerseEvery(v){PREFS.verseEvery=v;setPref('verseEvery',v);VERSE_STEP=0;scheduleVerse();try{renderVerse()}catch(e){}renderSettings()}
+
+(function(){
+  function bootHdr(){try{applyHdr();scheduleVerse()}catch(e){}}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bootHdr);else bootHdr();
+  setTimeout(bootHdr,600);setTimeout(bootHdr,1600);
+})();
 </script>
 </body>
 </html>
