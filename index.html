@@ -805,6 +805,7 @@ html[data-hdr="rail"] .sidecol{display:none!important}
   #s-vee{flex-wrap:wrap}
   #s-vee button{flex:1 1 calc(33.333% - 4px);min-width:0}
 }
+.pvR-cd:empty{display:none}
 
 </style>
 <style id="v3css">
@@ -1825,6 +1826,7 @@ async function loadPrayers(){
   document.getElementById('pr-loc').textContent=LANG==='ar'?cityAr:cityEn;
   tick();
   renderPrayers();
+  try{buildRail()}catch(e){}
 }
 function renderPrayers(){
   if(!PRAYERS) return;
@@ -3836,6 +3838,7 @@ function hdrStyle(){return PREFS.hdr||'rail'}
 function setHdr(v){PREFS.hdr=v;setPref('hdr',v);applyHdr();renderSettings()}
 function applyHdr(){document.documentElement.setAttribute('data-hdr',hdrStyle());buildRail()}
 function pvFmt(t){
+  if(String(t||'').indexOf('--')===0)return '--:--';
   var p=String(t||'').split(':'),hh=parseInt(p[0],10)||0,mm=p[1]||'00';
   if(PREFS.hour24)return String(hh).padStart(2,'0')+':'+mm;
   var h12=((hh+11)%12)+1,suf=LANG==='ar'?(hh<12?'ص':'م'):(hh<12?'AM':'PM');
@@ -3855,7 +3858,9 @@ function pvNext(){
   return {i:i,left:nextAt-n,list:L2};
 }
 function railHtml(){
-  var P=PRAYERS||[],nodes=P.map(function(p,i){
+  var P=PRAYERS||[];
+  if(!P.length&&typeof PR_NAMES!=='undefined')P=PR_NAMES.map(function(p){return [p[0],p[1],'--:--']});
+  var nodes=P.map(function(p,i){
     return '<div class="pvR-node" data-i="'+i+'"><span class="t">'+pvFmt(p[2])+'</span><span class="d"></span><span class="n">'+(LANG==='ar'?p[0]:p[1])+'</span></div>';
   }).join('');
   return '<div class="pvR-clock">'+
@@ -3878,10 +3883,10 @@ function buildRail(){
   if(hdrStyle()!=='rail'){if(el)el.parentNode.removeChild(el);return}
   if(!el){
     el=document.createElement('div');el.className='glass panel pvRail';el.id='pvRail';
-    el.innerHTML=railHtml();
+    el.innerHTML=railHtml();RB_PH=railPlaceholder();
     blocks.parentNode.insertBefore(el,blocks);
   }else if(!el.querySelector('.pvR-node')){
-    el.innerHTML=railHtml();
+    el.innerHTML=railHtml();RB_PH=railPlaceholder();
   }
   el.dataset.p=PREFS.showPrayers?'1':'0';
   el.dataset.v=PREFS.showVerse?'1':'0';
@@ -3900,23 +3905,35 @@ function railVerse(now){
   if(now){put();return}
   a.style.opacity=0;setTimeout(put,260);
 }
+var RB_PH=null,RLAST={};
+function railPlaceholder(){return (PRAYERS&&PRAYERS.length)?0:1}
+/* if the rail was painted before the prayer times arrived, rebuild it once they do */
+function railSync(){
+  var el=document.getElementById('pvRail');if(!el)return false;
+  var ph=railPlaceholder();
+  if(RB_PH===null){RB_PH=ph;return false}
+  if(RB_PH!==ph){RB_PH=ph;el.innerHTML=railHtml();RLAST={};return true}
+  if(!el.querySelector('.pvR-node')){RB_PH=ph;el.innerHTML=railHtml();RLAST={};return true}
+  return false;
+}
+function rTxt(id,v){if(RLAST[id]===v)return;var e=document.getElementById(id);if(!e)return;e.textContent=v;RLAST[id]=v}
 function railTick(){
-  var hm=document.getElementById('pvR-hm');if(!hm)return;
+  if(!document.getElementById('pvR-hm'))return;
+  railSync();
   var g=document.getElementById('d-greg'),h=document.getElementById('d-hijri'),z=document.getElementById('d-tz');
   var d=new Date(),hh=d.getHours(),mm=String(d.getMinutes()).padStart(2,'0'),ss=String(d.getSeconds()).padStart(2,'0'),suf='';
-  if(PREFS.hour24){hm.textContent=String(hh).padStart(2,'0')+':'+mm}
-  else{hm.textContent=(((hh+11)%12)+1)+':'+mm;suf=LANG==='ar'?(hh<12?'ص':'م'):(hh<12?'AM':'PM')}
-  document.getElementById('pvR-sec').textContent=ss;
-  document.getElementById('pvR-suf').textContent=suf;
-  document.getElementById('pvR-greg').textContent=(g&&g.textContent)||'';
-  document.getElementById('pvR-hij').textContent=(h&&h.textContent)||'';
-  document.getElementById('pvR-city').textContent=(z&&z.textContent)||'';
-  var st=pvNext(),L2=st.list;
-  if(!L2.length)return;
-  document.getElementById('pvR-cd').textContent=pvLeft(st.left)+' · '+(LANG==='ar'?L2[st.i][0]:L2[st.i][1]);
-  var n=new Date().getHours()*60+new Date().getMinutes(),first=pvMin(L2[0][2]),last=pvMin(L2[L2.length-1][2]);
-  var pr=Math.max(0,Math.min(1,(n-first)/Math.max(1,last-first)));
-  document.getElementById('pvR-fill').style.width=(pr*83.3333).toFixed(2)+'%';
+  if(PREFS.hour24)rTxt('pvR-hm',String(hh).padStart(2,'0')+':'+mm);
+  else{rTxt('pvR-hm',(((hh+11)%12)+1)+':'+mm);suf=LANG==='ar'?(hh<12?'ص':'م'):(hh<12?'AM':'PM')}
+  rTxt('pvR-sec',ss);rTxt('pvR-suf',suf);
+  rTxt('pvR-greg',(g&&g.textContent)||'');
+  rTxt('pvR-hij',(h&&h.textContent)||'');
+  rTxt('pvR-city',(z&&z.textContent)||'');
+  var L2=PRAYERS||[];if(!L2.length)return;
+  var st=pvNext();
+  rTxt('pvR-cd',pvLeft(st.left)+' · '+(LANG==='ar'?L2[st.i][0]:L2[st.i][1]));
+  var n=d.getHours()*60+d.getMinutes(),first=pvMin(L2[0][2]),last=pvMin(L2[L2.length-1][2]);
+  var pr=Math.max(0,Math.min(1,(n-first)/Math.max(1,last-first))),w=(pr*83.3333).toFixed(2)+'%';
+  if(RLAST.fill!==w){var f=document.getElementById('pvR-fill');if(f){f.style.width=w}RLAST.fill=w}
   var ns=document.querySelectorAll('#pvR-nodes .pvR-node');
   for(var i=0;i<ns.length;i++){
     var cls=i===st.i?'next':(pvMin(L2[i][2])<=n?'done':'');
