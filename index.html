@@ -990,16 +990,16 @@ html[dir=ltr] #utoast .ut-bar{transform-origin:left}
   #blocks [data-blk="verse"]{grid-column:1/span 5!important;grid-row:1!important;align-self:stretch!important;
     display:flex!important;flex-direction:column!important;justify-content:center!important}
   #blocks [data-blk="prayers"]{grid-column:6/span 7!important;grid-row:1!important}
-  #blocks [data-blk="entry"]{grid-column:1/span 5!important;grid-row:2!important}
-  #blocks [data-blk="list"]{grid-column:6/span 7!important;grid-row:2!important}
-  #blocks [data-blk="kpis"]{grid-column:1/-1!important;grid-row:3!important}
+  #blocks [data-blk="entry"]{grid-column:1/-1!important;grid-row:2!important}
+  #blocks [data-blk="list"]{grid-column:1/-1!important;grid-row:3!important}
+  #blocks [data-blk="kpis"]{grid-column:1/-1!important;grid-row:4!important}
   #blocks [data-blk="entry"],#blocks [data-blk="list"],
   #blocks [data-blk="month"],#blocks [data-blk="profits"]{align-self:stretch!important}
   #blocks [data-blk="list"],#blocks [data-blk="profits"]{display:flex!important;flex-direction:column!important}
   #blocks [data-blk="list"] .empty{margin-top:auto;margin-bottom:auto}
   #blocks [data-blk="profits"] .empty{flex:1;display:flex;align-items:center;justify-content:center}
-  #blocks [data-blk="month"]{grid-column:1/span 7!important;grid-row:4!important}
-  #blocks [data-blk="profits"]{grid-column:8/span 5!important;grid-row:4!important}
+  #blocks [data-blk="month"]{grid-column:1/-1!important;grid-row:5!important}
+  #blocks [data-blk="profits"]{grid-column:1/-1!important;grid-row:6!important}
 
   .head.vw[data-v~="daily"]{align-items:center;margin:0 0 var(--gap)}
   .head.vw[data-v~="daily"] h1{font-size:22px}
@@ -1022,6 +1022,37 @@ html[dir=ltr] #utoast .ut-bar{transform-origin:left}
   #blocks [data-blk="entry"] input:not([type=hidden]){height:42px}
   #blocks [data-blk="entry"] .btn.p{margin-top:8px;height:46px}
   #blocks [data-blk="entry"] .ph{margin-bottom:6px}
+
+  /* --- chosen layout: full-width stack, one-line entry form ---
+     His pick: the form first, then today's rows, then the four day cards, then the
+     month section. Rows 1-6 above are the classic header, where the verse and prayer
+     cards still sit inside #blocks; the rail header draws those outside the grid, so
+     there the whole stack moves up one row instead of leaving an empty gap. */
+  #blocks [data-blk="entry"]{display:grid!important;
+    grid-template-columns:minmax(170px,240px) 150px 150px minmax(180px,1fr) 190px!important;
+    gap:6px 12px!important;align-items:end!important}
+  #blocks [data-blk="entry"]>.ph{display:none!important}
+  #blocks [data-blk="entry"]>label{display:none!important}
+  #blocks [data-blk="entry"]>#f-type{display:none!important}
+  #blocks [data-blk="entry"]>div[style*="1fr 1fr"]{display:contents!important}
+  #blocks [data-blk="entry"]>.picker{grid-column:1!important;grid-row:1!important}
+  #blocks [data-blk="entry"] #ff-wallet{grid-column:1/-1!important;grid-row:4!important}
+  #blocks [data-blk="entry"] #ff-amount{grid-column:2!important;grid-row:1!important}
+  #blocks [data-blk="entry"] #f-comm-wrap{grid-column:3!important;grid-row:1!important}
+  #blocks [data-blk="entry"] #ff-note{grid-column:4!important;grid-row:1!important}
+  #blocks [data-blk="entry"] #f-btn{grid-column:5!important;grid-row:1!important;height:46px!important;margin:0!important}
+  #blocks [data-blk="entry"]>.err{grid-column:1/-1!important;grid-row:2!important;margin:0!important}
+  #blocks [data-blk="entry"]>#cancel-edit{grid-column:1/-1!important;grid-row:3!important}
+  /* narrow desktops (1000-1099): same one line, tighter columns, so the button
+     never runs off the card edge */
+  @media(max-width:1099px){
+    #blocks [data-blk="entry"]{grid-template-columns:minmax(130px,190px) 125px 125px minmax(130px,1fr) 190px!important}
+  }
+  html[data-hdr="rail"] #blocks [data-blk="entry"]{grid-row:1!important}
+  html[data-hdr="rail"] #blocks [data-blk="list"]{grid-row:2!important}
+  html[data-hdr="rail"] #blocks [data-blk="kpis"]{grid-row:3!important}
+  html[data-hdr="rail"] #blocks [data-blk="month"]{grid-row:4!important}
+  html[data-hdr="rail"] #blocks [data-blk="profits"]{grid-row:5!important}
 
   /* month grid: cells size themselves, so a long label wraps instead of clipping */
   #blocks [data-blk="month"] .cats{grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
@@ -2518,6 +2549,14 @@ async function renderProfitsNow(){
     if(t[4]==='ex'){exp+=s.amount;return}
     prof+=s.comm;
     html+='<tr><td><div class="tcell">'+tile(t[3],false,true)+'<span>'+esc(LANG==='ar'?t[1]:t[2])+'</span></div></td><td class="num">'+s.count+'</td><td class="num">'+fmt(s.amount)+'</td><td class="num pos" style="font-weight:800">'+fmt(s.comm)+'</td></tr>';
+  });
+  /* categories he deleted but kept their entries: still report them, still count them */
+  removedTypes().forEach(function(r){
+    var s=stats[r.id];if(!s||!s.count)return;
+    var ex=r.kind==='ex';
+    if(ex){exp+=s.amount;return}
+    prof+=s.comm;
+    html+='<tr><td><div class="tcell">'+tile(r.icon||'tag',false,true)+'<span>'+esc(LANG==='ar'?r.ar:(r.en||r.ar))+' <small class="rmtag">'+L('محذوف','removed')+'</small></span></div></td><td class="num">'+s.count+'</td><td class="num">'+fmt(s.amount)+'</td><td class="num pos" style="font-weight:800">'+fmt(s.comm)+'</td></tr>';
   });
   document.getElementById('pr-body').innerHTML=html;
   document.getElementById('pr-empty').style.display=html?'none':'block';
