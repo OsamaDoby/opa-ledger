@@ -1208,6 +1208,7 @@ html[dir=ltr] #utoast .ut-bar{transform-origin:left}
           <div id="ff-note" style="grid-column:1/-1"><label data-ar="ملاحظة / بيان الصرف (اختياري)" data-en="Note / expense details (optional)">ملاحظة / بيان الصرف (اختياري)</label>
           <input id="f-note" maxlength="120" placeholder=""></div>
           </div>
+          <p class="sub" id="f-daylbl" style="display:none;margin:0 0 8px;font-size:12.5px"></p>
           <div class="err" id="f-err"></div>
           <button class="btn p" id="f-btn" onclick="addEntry()"></button>
           <div id="cancel-edit"><button onclick="cancelEdit()" data-ar="إلغاء التعديل" data-en="Cancel edit">إلغاء التعديل</button></div>
@@ -1920,6 +1921,21 @@ var DAY_LIST=[], CANC_LIST=[], ACT_ENTRY=null, EDIT_ENTRY=null;
 
 function sameDay(iso,d){var e=new Date(iso);return e.getFullYear()===d.getFullYear()&&e.getMonth()===d.getMonth()&&e.getDate()===d.getDate()}
 function inMonth(iso,d){var e=new Date(iso);return e.getFullYear()===d.getFullYear()&&e.getMonth()===d.getMonth()}
+/* the day a new entry is written to: whatever day the day-nav shows.
+   Same day as today -> let the database stamp now(); another day -> stamp that day at the current clock time. */
+function entryStamp(){
+  var n=new Date();
+  if(dkey(dayDate)===dkey(n))return null;
+  return new Date(dayDate.getFullYear(),dayDate.getMonth(),dayDate.getDate(),n.getHours(),n.getMinutes(),n.getSeconds(),n.getMilliseconds());
+}
+function renderDayTarget(){
+  var el=document.getElementById('f-daylbl');if(!el)return;
+  var ar=LANG==='ar',n=new Date();
+  if(dkey(dayDate)===dkey(n)){el.style.display='none';el.textContent='';return}
+  var d=dayDate.toLocaleDateString(ar?'ar-EG':'en-GB',{weekday:'long',day:'numeric',month:'long'});
+  el.innerHTML=(ar?'هتتسجل يوم ':'This entry saves on ')+'<b style="color:var(--a)">'+esc(d)+'</b>';
+  el.style.display='block';
+}
 function syncMonthToDay(){
   if(dayDate.getFullYear()!==viewMonth.getFullYear()||dayDate.getMonth()!==viewMonth.getMonth()){
     viewMonth=new Date(dayDate.getFullYear(),dayDate.getMonth(),1);
@@ -1971,6 +1987,7 @@ function renderAll(){
   var iso=dayDate.getFullYear()+'-'+String(dayDate.getMonth()+1).padStart(2,'0')+'-'+String(dayDate.getDate()).padStart(2,'0');
   document.getElementById('d-pick').value=iso;
   document.getElementById('m-cur').textContent=viewMonth.toLocaleDateString(loc,{month:'long',year:'numeric'});
+  renderDayTarget();
   document.getElementById('f-branch').textContent=bName(BRANCH);var bb=document.getElementById('brand-br');if(bb)bb.textContent=bName(BRANCH);
   document.getElementById('m-branch').textContent='— '+bName(BRANCH);
   document.getElementById('branches').innerHTML=BRANCHES.map(function(b){
@@ -2483,7 +2500,9 @@ async function addEntry(){
     toast(LANG==='ar'?'اتحفظ التعديل':'Edit saved');
     return;
   }
-  var r=await insertEntry({type:type,amount:amount,commission:comm,note:note,branch:BRANCH});
+  var p={type:type,amount:amount,commission:comm,note:note,branch:BRANCH};
+  var st=entryStamp();if(st)p.created_at=st.toISOString();
+  var r=await insertEntry(p);
   btn.disabled=false;
   if(r.error){err.textContent=LANG==='ar'?'حصل خطأ أثناء الحفظ، حاول تاني':'Save failed, try again';toast(LANG==='ar'?'العملية متسجلتش':'Entry not saved',true);return}
   document.getElementById('f-amount').value='';document.getElementById('f-comm').value='';document.getElementById('f-note').value='';
