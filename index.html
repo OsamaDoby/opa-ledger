@@ -1233,7 +1233,8 @@ html.lk-strip #blocks>[data-blk="profits"]{order:5}
 
 /* ============ تأكيد قبل الحفظ ============ */
 #askov .mbox{height:auto!important;max-width:400px!important;padding:22px!important}
-#askov h3{margin:0 0 8px;font-size:17px;font-weight:900}
+#askov h3{margin:0 0 8px;font-size:17px;font-weight:900;color:var(--tx)!important}
+#askov p{color:var(--mut)!important}
 #askov p{margin:0 0 16px;color:var(--mut);font-size:14px;line-height:1.75}
 #askov p b{color:var(--tx)}
 #askov .actrow{flex-direction:column;gap:8px}
@@ -1241,6 +1242,8 @@ html.lk-strip #blocks>[data-blk="profits"]{order:5}
 #askov .limrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:8px;font-size:13.5px}
 #askov .limrow>span:first-child{color:var(--mut);font-weight:700;white-space:nowrap}
 #askov .limrow .num{font-weight:800;color:var(--tx);direction:ltr;unicode-bidi:isolate;letter-spacing:-.2px}
+#askov{z-index:130!important}
+@media(max-width:999px){html.lk-strip #utoast{bottom:calc(96px + 76px)!important}}
 /* شريط التسجيل: صف أول (النوع + المبلغ + العمولة) وصف تاني (المحفظة + الزر) */
 html.lk-strip .a-entry #ff-wallet{flex:1 1 140px!important;min-width:0!important;margin:0!important}
 html.lk-strip .a-entry #ff-wallet>label{display:none!important}
@@ -1368,14 +1371,7 @@ html.lk-strip.lk-light input,html.lk-strip.lk-light select{background:#fff!impor
 .dv-field input,.dv-field select,.dv-field textarea{width:100%;height:42px;padding:0 11px;font-size:14px;font-weight:700}
 .dv-field textarea{height:auto;padding:9px 11px;min-height:64px}
 .dv-field input[dir=ltr]{text-align:end}
-.dv-field input[dir=auto]{text-align:start}
-.dv-field input,.dv-field select,.dv-field textarea{background:var(--field)!important;color:var(--tx)!important;border:1px solid var(--line)!important;border-radius:8px;font-family:inherit}
-.dv-field input::placeholder,.dv-field textarea::placeholder{color:var(--mut);opacity:.75}
-.dv-field input:focus,.dv-field select:focus,.dv-field textarea:focus{outline:none;border-color:color-mix(in srgb,var(--a) 55%,transparent)!important}
-html.lk-light .dv-field input,html.lk-light .dv-field select,html.lk-light .dv-field textarea{background:#fff!important;border-color:#dcdcd2!important;color:#14140f!important}
-
 .dv-split{display:grid;gap:6px;grid-template-columns:1fr 1fr;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:3px}
-.dv-split.dv-split3{grid-template-columns:repeat(3,1fr)}
 .dv-split button{height:34px;border:0;background:none;border-radius:6px;color:var(--mut);font-family:inherit;font-weight:800;font-size:12.5px;cursor:pointer;transition:.12s}
 .dv-split button.on{background:color-mix(in srgb,var(--a) 18%,transparent);color:var(--a);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a) 45%,transparent)}
 .dv-note{border:1px solid var(--gb);border-radius:8px;background:var(--g2);padding:11px 13px;font-size:11.5px;color:var(--mut);font-weight:700;line-height:1.7}
@@ -1386,15 +1382,11 @@ html.lk-light .dv-field input,html.lk-light .dv-field select,html.lk-light .dv-f
 .dv-empty{text-align:center;color:var(--mut);font-weight:700;font-size:13px;padding:22px 10px}
 th.dv-mhide,td.dv-mhide{display:table-cell}
 @media(max-width:860px){
-  /* الموبايل: كل صف كارت — الاسم بيلف، والتفاصيل في سطر تحته */
-  .dv-tbl th:not(:first-child),.dv-tbl td:not(:first-child){display:none!important}
-  .dv-tbl col{width:0!important}
-  .dv-tbl col.dv-cdev,.dv-tbl col.dv-mdev{width:100%!important}
-  .dv-tbl .dv-only-sm{display:inline!important}
-  .dv-tbl .dv-only-lg{display:none!important}
-  .dv-cell .tt b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3}
-  .dv-tbl td{height:auto!important;padding:9px 6px}
-  .dv-tbl td,.dv-tbl th{font-size:12px}
+  /* الموبايل: 4 أعمدة، والأعمدة المخفية بعرض صفر */
+  th.dv-mhide,td.dv-mhide{display:none}
+  col.dv-mhide{width:0!important}
+  .dv-cdev{width:40%!important}.dv-cstat{width:20%!important}.dv-cprice{width:22%!important}.dv-cage{width:18%!important}
+  .dv-mdev{width:58%!important}.dv-mstage{width:42%!important}
   .dv-segs{gap:5px;flex-wrap:wrap;overflow:visible}
   .dv-seg{height:32px;padding:0 10px;font-size:11.5px}
 }
@@ -1527,7 +1519,7 @@ html.dv-tab #blocks,html.dv-tab [data-blk],html.dv-tab .a-entry,html.dv-tab .twi
           </div>
           <p class="sub" id="f-daylbl" style="display:none;margin:0 0 8px;font-size:12.5px"></p>
           <div class="err" id="f-err"></div>
-          <button class="btn p" id="f-btn" onclick="addEntry()"></button>
+          <button class="btn p" id="f-btn" onclick="guardThenSave()"></button>
           <div id="cancel-edit"><button onclick="cancelEdit()" data-ar="إلغاء التعديل" data-en="Cancel edit">إلغاء التعديل</button></div>
         </div>
 
@@ -2811,23 +2803,6 @@ async function addEntry(){
   var comm=tKind(type)==='ex'?0:(parseFloat(document.getElementById('f-comm').value)||0);
   var note=document.getElementById('f-note').value.trim();
   if(!(amount>0)){err.textContent=LANG==='ar'?'اكتب المبلغ':'Enter the amount';return}
-  if(!EDIT_ENTRY){
-    var dup=dupGuard(type,amount);
-    if(dup){
-      var okd=await askConfirm(L('عملية مكررة؟','Same entry again?'),
-        (LANG==='ar'
-          ?'فيه عملية '+esc(tName(type))+' بنفس المبلغ ('+fmt(amount)+' '+esc(cur())+') اتسجلت قبل '+dup.ago+' ثانية.<br>لو ده مش بالغلط أكمل عادي.'
-          :'A '+esc(tName(type))+' entry with the same amount ('+fmt(amount)+' '+esc(cur())+') was saved '+dup.ago+'s ago.<br>Continue if that is intended.'),
-        L('أكمل الحفظ','Save anyway'),L('رجوع','Back'));
-      if(!okd)return;
-      DUP_BYPASS=true;
-    }
-    var wl=walletLimitWarn(type,amount);
-    if(wl){
-      var okw=await askConfirm(L('هيعدي حد المحفظة','Over the wallet limit'),wl,L('أكمل','Continue'),L('رجوع','Back'));
-      if(!okw)return;
-    }
-  }
   var btn=document.getElementById('f-btn');btn.disabled=true;
   if(EDIT_ENTRY){
     var ru=await sb.from('entries').update({type:type,amount:amount,commission:comm,note:note}).eq('id',EDIT_ENTRY.id).select();
@@ -2846,7 +2821,7 @@ async function addEntry(){
   var st=entryStamp();if(st)p.created_at=st.toISOString();
   var r=await insertEntry(p);
   btn.disabled=false;
-  if(r.error){err.textContent=LANG==='ar'?'حصل خطأ أثناء الحفظ، حاول تاني':'Save failed, try again';toast(LANG==='ar'?'العملية متسجلتش':'Entry not saved',true);return}
+  if(r.error){DUP_BYPASS=false;err.textContent=LANG==='ar'?'حصل خطأ أثناء الحفظ، حاول تاني':'Save failed, try again';toast(LANG==='ar'?'العملية متسجلتش':'Entry not saved',true);return}
   document.getElementById('f-amount').value='';document.getElementById('f-comm').value='';document.getElementById('f-note').value='';
   markOwn();
   var row=r.data&&r.data[0];
@@ -4396,6 +4371,7 @@ function askConfirm(title,body,okLabel,noLabel){
     document.getElementById('ask-b').innerHTML=body;
     document.getElementById('ask-ok').textContent=okLabel||L('أكمل','Continue');
     document.getElementById('ask-no').textContent=noLabel||L('رجوع','Back');
+    var _ut=document.getElementById('utoast');if(_ut)_ut.classList.remove('on');   /* التوست ميغطيش النافذة */
     document.getElementById('askov').classList.add('open');
   });
 }
@@ -4452,33 +4428,41 @@ function walletLimitWarn(type,amount){
     return '<b>'+esc(wName(w))+'</b>'+lines.join('')+'<div style="margin-top:10px;color:var(--mut)">'+(LANG==='ar'?'الرقم الأول المتوقع بعد الحفظ، والتاني الحد. العملية هتتسجل عادي لو أكملت.':'First number is the projection after saving, second is the limit. The entry saves normally if you continue.')+'</div>';
   }catch(e){return null}
 }
+/* ---------- الزر: تحقق الأول، وبعدين احفظ ---------- */
+async function guardThenSave(){
+  if(EDIT_ENTRY)return addEntry();
+  var type=document.getElementById('f-type').value;
+  var amount=parseFloat(document.getElementById('f-amount').value);
+  if(!(amount>0))return addEntry();            /* addEntry بيطلّع رسالة الخطأ بنفسه */
+  var dup=dupGuard(type,amount);
+  if(dup){
+    var okd=await askConfirm(L('عملية مكررة؟','Same entry again?'),
+      (LANG==='ar'
+        ?'فيه عملية '+esc(tName(type))+' بنفس المبلغ ('+fmt(amount)+' '+esc(cur())+') اتسجلت قبل '+dup.ago+' ثانية.<br>لو ده مش بالغلط أكمل عادي.'
+        :'A '+esc(tName(type))+' entry with the same amount ('+fmt(amount)+' '+esc(cur())+') was saved '+dup.ago+'s ago.<br>Continue if that is intended.'),
+      L('أكمل الحفظ','Save anyway'),L('رجوع','Back'));
+    if(!okd)return;
+    DUP_BYPASS=true;
+  }
+  var wl=walletLimitWarn(type,amount);
+  if(wl){
+    var okw=await askConfirm(L('هيعدي حد المحفظة','Over the wallet limit'),wl,L('أكمل','Continue'),L('رجوع','Back'));
+    if(!okw)return;
+  }
+  return addEntry();
+}
 </script>
 <script>
 /* ============================================================
    تاب «الأجهزة» وتاب «الصيانة» — بيانات حقيقية على Supabase
    جداول: devices, tickets
    ============================================================ */
-
-/* ===== قوائم الاقتراحات — زوّد أو عدّل هنا براحتك ===== */
-var DV_LISTS={
-  brands:['Apple','Samsung','Xiaomi','Redmi','POCO','Infinix','Tecno','Oppo','Realme','Vivo','Honor','Nokia','Huawei','Itel','Motorola','OnePlus','Nothing'],
-  models:['iPhone 17 Pro Max','iPhone 17 Pro','iPhone 17','iPhone 16 Pro Max','iPhone 16 Pro','iPhone 16','iPhone 15 Pro Max','iPhone 15 Pro','iPhone 15','iPhone 14 Pro Max','iPhone 14 Pro','iPhone 14','iPhone 13 Pro Max','iPhone 13','iPhone 12','iPhone 11','iPhone XR','iPhone X','iPhone SE 2022',
-    'Galaxy S25 Ultra','Galaxy S25','Galaxy S24 Ultra','Galaxy S24','Galaxy S23','Galaxy Z Flip 6','Galaxy Z Fold 6','Galaxy A56','Galaxy A55','Galaxy A36','Galaxy A26','Galaxy A16','Galaxy A15','Galaxy A05s','Galaxy A05','Galaxy M35',
-    'Xiaomi 15','Xiaomi 14T','Xiaomi 13T','Redmi Note 14 Pro','Redmi Note 14','Redmi Note 13 Pro','Redmi Note 13','Redmi 14C','Redmi 13C','Redmi 12','Redmi A5','POCO X7 Pro','POCO X6 Pro','POCO M7','POCO C75',
-    'Hot 50','Hot 40i','Hot 40','Hot 30','Smart 9','Note 50','Note 40','Spark 30C','Spark 20C','Spark Go 2','Camon 30','Camon 20','Pova 6',
-    'Reno 12','Reno 11','A78','A58','A18','A3 Pro','C75','C67','C55','Note 60','12 Pro','11','Y28','Y18','Y03','V40','V30',
-    'X9c','X9b','X8b','Magic 6 Lite','105','110','C32','G21','Nova 12i','Nova 11i','Y9a','A70','A60','P55','Vision 3','Moto G85','Moto G54','Edge 50','13','12R','Nord CE 4','Phone 2a','Phone 2'],
-  storage:['4GB','8GB','16GB','32GB','64GB','128GB','256GB','512GB','1TB'],
-  ram:['1GB','1.5GB','2GB','3GB','4GB','6GB','8GB','12GB','16GB','24GB'],
-  colors:['أسود','أبيض','أزرق','أزرق فاتح','أحمر','أخضر','ذهبي','فضي','رمادي','بنفسجي','وردي','تيتانيوم أزرق','تيتانيوم أسود','برتقالي']
-};
-
 var DV={devices:[],tickets:[],dev:'list',mnt:'list',filter:'all',mfilter:'all',
   ready:false,loading:false,busy:false,
-  add:{imei:'',brand:'',model:'',color:'',storage:'',ram:'',cond:'new',grade:'A',batt:'',cost:'',price:'',wMonths:'12',wStart:'sale',supplier:'',branch:'',bought:'',notes:''},
+  add:{imei:'',brand:'Apple',model:'',color:'',storage:'128GB',cond:'new',grade:'A',batt:'',cost:'',price:'',wMonths:'12',wStart:'sale',supplier:'',branch:'',bought:'',notes:''},
   sell:{devId:'',price:'',customer:'',phone:'',method:'cash',down:'',months:'',first:'',wMonths:'3'},
-  buy:{imei:'',brand:'',model:'',color:'',storage:'',ram:'',cond:'used',grade:'A',batt:'',price:'',remain:'0',remainEnd:'',customer:'',phone:'',pay:'cash'},
-  trade:{inBrand:'',inModel:'',inStorage:'',inRam:'',inCond:'used',inGrade:'B',inImei:'',inValue:'',outId:'',customer:'',phone:'',pay:'cash'},
+  buy:{imei:'',brand:'Apple',model:'',color:'',storage:'128GB',cond:'used',grade:'A',batt:'',price:'',remain:'0',remainEnd:'',customer:'',phone:'',pay:'cash'},
+  trade:{inBrand:'',inModel:'',inStorage:'128GB',inCond:'used',inGrade:'B',inImei:'',inValue:'',outId:'',customer:'',phone:'',pay:'cash'},
   newt:{device:'',imei:'',customer:'',phone:'',fault:'شاشة',desc:'',conditions:'',promise:'',price:'',tech:'',wMonths:'1'}
 };
 function dvT(ar,en){return LANG==='ar'?ar:en}
@@ -4545,84 +4529,62 @@ function dvCloseSheet(){ var s=document.getElementById('dv-sheet'); if(s) s.clas
 function dvField(label,inner){ return '<div class="dv-field"><label>'+esc(label)+'</label>'+inner+'</div>' }
 function dvBind(path){ return 'oninput="dvSet(\''+path+'\',this.value)"' }
 function dvBindRe(path){ return 'oninput="dvSet(\''+path+'\',this.value);dvRender()"' }
-function dvBindPrev(path){ return 'oninput="dvSet(\''+path+'\',this.value);dvPrev()"' }
 function dvOpt(list,val){ return list.map(function(o){var v=typeof o==='object'?o[0]:o,l=typeof o==='object'?o[1]:o;return '<option value="'+esc(v)+'" '+(String(val)===String(v)?'selected':'')+'>'+esc(l)+'</option>'}).join('') }
-/* حقل نصي مفتوح: تكتب أي حاجة، والقائمة اقتراحات بس */
-function dvPick(path,val,listId,ph,extra){
-  return '<input dir="auto" list="'+listId+'" autocomplete="off" placeholder="'+esc(ph||'')+'" '+(extra||'')+' data-bind="'+path+'" value="'+esc(val)+'" '+dvBindPrev(path)+'>'
-}
-function dvDl(id,list){
-  return '<datalist id="'+id+'">'+list.map(function(x){return '<option value="'+esc(x)+'"></option>'}).join('')+'</datalist>'
-}
 function dvNote(k){
-  var T={};
-  T.add=[dvT('حقول زيادة عن اللي قلته','Fields beyond your list'),[
-    dvT('تاريخ الشراء والمورد — بيهم نعرف مدة الجهاز في المخزون ومين المورد اللي بيبيع أسرع.','Purchase date and supplier — days in stock and which supplier moves fastest.'),
-    dvT('الرام والمساحة — أول حاجة الزبون بيسأل عنها بعد الموديل.','RAM and storage — the first thing a customer asks after the model.'),
-    dvT('صحة البطارية للمستعمل ودرجة الحالة A/B/C — بيحددوا السعر بسرعة.','Battery health and grade A/B/C price a used device fast.'),
-    dvT('الماركة والموديل والمساحة والرام مفتوحين — اكتب أي حاجة مش في القائمة.','Brand, model, storage and RAM are open — type anything not in the list.')]];
-  T.sell=[dvT('الضمان بيتسجل لوحده','Warranty is recorded for you'),[
-    dvT('رقم الضمان بيتولد تلقائي وبيتطبع في الإيصال.','The warranty number is generated and shown on the receipt.'),
-    dvT('الجهاز بيتحول من «متاح» لـ«مباع» ومش بيرجع في قائمة البيع.','The device moves from available to sold and leaves the sell list.'),
-    dvT('التقسيط بيحسب القسط الشهري من المقدم وعدد الشهور.','Installments: the monthly amount comes from the down payment and months.')]];
-  T.buy=[dvT('شراء من زبون','Buying from a customer'),[
-    dvT('سعر البيع المقترح بيتحسب 25% فوق سعر الشراء، وتقدر تعدله بعدين.','Suggested sale price is 25% over cost; you can change it later.'),
-    dvT('الضمان المتبقي من الشركة بيتسجل لو الجهاز لسه في الضمان.','Remaining maker warranty is recorded if the device still has one.'),
-    dvT('الجهاز بيدخل المخزون على طول بحالة «متاح».','The device goes straight to stock as available.')]];
-  T.trade=[dvT('الاستبدال','Trade-in'),[
-    dvT('الفرق بيتحسب لوحده: سعر الجهاز الخارج ناقص قيمة الداخل.','The difference is computed: outgoing price minus the incoming value.'),
-    dvT('الجهاز الداخل بيدخل المخزون مستعمل بدرجة الحالة اللي تختارها.','The incoming device enters stock as used with the grade you pick.'),
-    dvT('الجهاز الخارج بيتسجل مباع باسم الزبون.','The outgoing device is recorded sold to that customer.')]];
-  T.newt=[dvT('تذكرة صيانة','Repair ticket'),[
-    dvT('رقم التذكرة بيتولد لوحده وبيتابع خمس مراحل.','The ticket number is generated and follows five stages.'),
-    dvT('الوصف وشرط الجهاز بيتطبعوا على إيصال الاستلام.','Description and device condition print on the intake receipt.'),
-    dvT('الضمان بعد الإصلاح بيتحدد من هنا.','The post-repair warranty is set here.')]];
+  var T={
+    add:[dvT('حقول زيادة عن اللي قلته','Fields beyond your list'),
+      [dvT('تاريخ الشراء والمورد — بيهم نعرف مدة الجهاز في المخزون ومين المورد اللي بيبيع أسرع.','Purchase date and supplier — days in stock and which supplier moves fastest.'),
+       dvT('صحة البطارية للمستعمل — أول حاجة الزبون بيسأل عنها.','Battery health on used devices — the first thing a customer asks.'),
+       dvT('درجة الحالة A/B/C — بتحدد السعر بسرعة بدل وصف طويل.','Grade A/B/C — prices the device fast without a long description.'),
+       dvT('بداية الضمان: يوم البيع للمحل، أو تاريخ محدد لضمان الشركة.','Warranty start: sale day for the shop, a fixed date for the maker warranty.')]],
+    sell:[dvT('الضمان بيتسجل لوحده','Warranty is recorded for you'),
+      [dvT('رقم الضمان بيتولد تلقائي وبيتطبع في الإيصال.','The warranty number is generated and shown on the receipt.'),
+       dvT('الجهاز بيتحول من «متاح» لـ«مباع» ومش بيرجع في قائمة البيع.','The device moves from available to sold and leaves the sell list.'),
+       dvT('التقسيط بيحسب القسط الشهري من المقدم وعدد الشهور.','Installments: the monthly amount comes from the down payment and months.')]],
+    buy:[dvT('شراء من زبون','Buying from a customer'),
+      [dvT('سعر البيع المقترح بيتحسب 25% فوق سعر الشراء، وتقدر تعدله بعدين.','Suggested sale price is 25% over cost; you can change it later.'),
+       dvT('الضمان المتبقي من الشركة بيتسجل لو الجهاز لسه في الضمان.','Remaining maker warranty is recorded if the device still has one.'),
+       dvT('الجهاز بيدخل المخزون على طول بحالة «متاح».','The device goes straight to stock as available.')]],
+    trade:[dvT('الاستبدال','Trade-in'),
+      [dvT('الفرق بيتحسب لوحده: سعر الجهاز الخارج ناقص قيمة الداخل.','The difference is computed: outgoing price minus the incoming value.'),
+       dvT('الجهاز الداخل بيدخل المخزون مستعمل بدرجة الحالة اللي تختارها.','The incoming device enters stock as used with the grade you pick.'),
+       dvT('الجهاز الخارج بيتسجل مباع باسم الزبون.','The outgoing device is recorded sold to that customer.')]],
+    newt:[dvT('تذكرة صيانة','Repair ticket'),
+      [dvT('رقم التذكرة بيتولد لوحده وبيتابع خمس مراحل.','The ticket number is generated and follows five stages.'),
+       dvT('الوصف وشرط الجهاز بيتطبعوا على إيصال الاستلام.','Description and device condition print on the intake receipt.'),
+       dvT('الضمان بعد الإصلاح بيتحدد من هنا.','The post-repair warranty is set here.')]]
+  };
   var t=T[k]||T.add;
   return '<div class="dv-note"><b>'+ic('sliders')+esc(t[0])+'</b><ul>'+t[1].map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
 }
 
 /* ================= الأجهزة: إضافة ================= */
-function dvPrevCard(){
-  var a=DV.add, used=a.cond==='used';
-  var m=(+a.price||0)-(+a.cost||0);
-  return '<div class="dv-rec" id="dv-prev"><div class="rh"><b>'+ic('box')+dvT('هيدخل المخزون','Goes to stock')+'</b><span class="no">'+esc(a.brand||'—')+' '+esc(a.model||'—')+'</span></div><div class="rb">'
-  +'<div class="dv-kv"><span>'+dvT('الحالة','Condition')+'</span><b>'+esc(dvT(used?'مستعمل':'جديد',used?'Used':'New'))+(used&&a.grade?' · '+esc(a.grade):'')+(used&&a.batt?' · '+esc(a.batt)+'%':'')+'</b></div>'
-  +'<div class="dv-kv"><span>'+dvT('المساحة والرام','Storage and RAM')+'</span><b>'+esc(a.storage||'—')+(a.ram?' · '+esc(a.ram):'')+(a.color?' · '+esc(dvColor(a.color)):'')+'</b></div>'
-  +'<div class="dv-kv"><span>IMEI</span><b dir="ltr">'+esc(a.imei||'—')+'</b></div>'
-  +'<div class="dv-kv"><span>'+dvT('سعر الشراء','Cost')+'</span><b>'+dvMoney(a.cost)+'</b></div>'
-  +'<div class="dv-kv"><span>'+dvT('سعر البيع','Price')+'</span><b>'+dvMoney(a.price)+'</b></div>'
-  +'<div class="dv-kv"><span>'+dvT('هامش الربح','Margin')+'</span><b style="color:'+(m>0?'var(--a)':'var(--mut)')+'">'+dvMoney(m)+'</b></div>'
-  +'<div class="dv-kv"><span>'+dvT('الضمان','Warranty')+'</span><b>'+(+a.wMonths||0)+' '+dvT('شهور','months')+' · '+esc(a.wStart==='fixed'?dvT('تاريخ محدد','Fixed'):dvT('يوم البيع','Sale day'))+'</b></div>'
-  +'</div><div class="foot"><span>'+esc(a.branch||dvT('الفرع الرئيسي','Main branch'))+'</span><span>'+dvD(a.bought||dvToday())+'</span></div></div>';
-}
-function dvPrev(){ var el=document.getElementById('dv-prev'); if(el){ var d=document.createElement('div'); d.innerHTML=dvPrevCard(); el.parentNode.replaceChild(d.firstChild,el) } }
 function dvViewAdd(){
   var a=DV.add, used=a.cond==='used';
   var m=(+a.price||0)-(+a.cost||0);
+  var brands=['Apple','Samsung','Xiaomi','Oppo','Infinix','Honor','Realme','Tecno','Nokia',dvT('أخرى','Other')];
+  var storages=['32GB','64GB','128GB','256GB','512GB','1TB'];
   var branches=[dvT('الفرع الرئيسي','Main branch'),dvT('فرع 2','Branch 2')];
   return '<div class="dv-cols"><div style="display:grid;gap:var(--gap)">'
-  +'<div class="glass panel"><div class="ph"><h2>'+ic('store')+dvT('بيانات الجهاز','Device details')+'</h2><small style="color:var(--mut);font-weight:800">'+dvT('IMEI إجباري — والكتابة حرة','IMEI required — type anything')+'</small></div>'
+  +'<div class="glass panel"><div class="ph"><h2>'+ic('store')+dvT('بيانات الجهاز','Device details')+'</h2><small style="color:var(--mut);font-weight:800">'+dvT('IMEI إجباري','IMEI required')+'</small></div>'
   +'<div class="dv-grid2">'
   +dvField(dvT('IMEI / سيريال','IMEI / serial'),'<input dir="ltr" inputmode="numeric" data-bind="add.imei" value="'+esc(a.imei)+'" '+dvBind('add.imei')+'>')
-  +dvField(dvT('الماركة','Brand'),dvPick('add.brand',a.brand,'dv-dl-brands',dvT('اكتب الماركة','Type the brand')))
-  +dvField(dvT('الموديل','Model'),dvPick('add.model',a.model,'dv-dl-models',dvT('اكتب الموديل','Type the model')))
-  +dvField(dvT('اللون','Color'),dvPick('add.color',a.color,'dv-dl-colors',dvT('مثال: أزرق','e.g. Blue')))
-  +dvField(dvT('المساحة','Storage'),dvPick('add.storage',a.storage,'dv-dl-storage',dvT('128GB','128GB')))
-  +dvField(dvT('الرام','RAM'),dvPick('add.ram',a.ram,'dv-dl-ram',dvT('8GB','8GB')))
-  +'</div>'
-  +'<div class="dv-grid2" style="margin-top:10px">'
+  +dvField(dvT('الماركة','Brand'),'<select data-bind="add.brand" onchange="dvSet(\'add.brand\',this.value);dvRender()">'+dvOpt(brands,a.brand)+'</select>')
+  +dvField(dvT('الموديل','Model'),'<input data-bind="add.model" value="'+esc(a.model)+'" '+dvBindRe('add.model')+'>')
+  +dvField(dvT('اللون','Color'),'<input data-bind="add.color" value="'+esc(a.color)+'" '+dvBind('add.color')+'>')
+  +dvField(dvT('المساحة','Storage'),'<select data-bind="add.storage" onchange="dvSet(\'add.storage\',this.value)">'+dvOpt(storages,a.storage)+'</select>')
   +dvField(dvT('الفرع','Branch'),'<select data-bind="add.branch" onchange="dvSet(\'add.branch\',this.value)">'+dvOpt(branches,a.branch)+'</select>')
-  +dvField(dvT('الحالة','Condition'),'<div class="dv-split"><button class="'+(!used?'on':'')+'" onclick="dvSet(\'add.cond\',\'new\');dvRender()">'+dvT('جديد','New')+'</button><button class="'+(used?'on':'')+'" onclick="dvSet(\'add.cond\',\'used\');dvRender()">'+dvT('مستعمل','Used')+'</button></div>')
   +'</div>'
   +'<div class="dv-grid2" style="margin-top:10px">'
-  +dvField(dvT('درجة الحالة','Grade'),'<div class="dv-split dv-split3"><button class="'+(a.grade==='A'?'on':'')+'" onclick="dvSet(\'add.grade\',\'A\');dvRender()">A</button><button class="'+(a.grade==='B'?'on':'')+'" onclick="dvSet(\'add.grade\',\'B\');dvRender()">B</button><button class="'+(a.grade==='C'?'on':'')+'" onclick="dvSet(\'add.grade\',\'C\');dvRender()">C</button></div>')
-  +(used?dvField(dvT('صحة البطارية %','Battery health %'),'<input inputmode="numeric" placeholder="88" data-bind="add.batt" value="'+esc(a.batt)+'" '+dvBind('add.batt')+'>'):'<div></div>')
+  +dvField(dvT('الحالة','Condition'),'<div class="dv-split"><button class="'+(!used?'on':'')+'" onclick="dvSet(\'add.cond\',\'new\');dvRender()">'+dvT('جديد','New')+'</button><button class="'+(used?'on':'')+'" onclick="dvSet(\'add.cond\',\'used\');dvRender()">'+dvT('مستعمل','Used')+'</button></div>')
+  +dvField(dvT('درجة الحالة','Grade'),'<div class="dv-split"><button class="'+(a.grade==='A'?'on':'')+'" onclick="dvSet(\'add.grade\',\'A\');dvRender()">A</button><button class="'+(a.grade==='B'?'on':'')+'" onclick="dvSet(\'add.grade\',\'B\');dvRender()">B</button><button class="'+(a.grade==='C'?'on':'')+'" onclick="dvSet(\'add.grade\',\'C\');dvRender()">C</button></div>')
   +'</div>'
-    +'</div>'
+  +(used?dvField(dvT('صحة البطارية %','Battery health %'),'<input inputmode="numeric" placeholder="88" data-bind="add.batt" value="'+esc(a.batt)+'" '+dvBind('add.batt')+'>'):'')
+  +'</div>'
   +'<div class="glass panel"><div class="ph"><h2>'+ic('coin')+dvT('الأسعار','Prices')+'</h2><small style="color:var(--mut);font-weight:800">'+dvT('هامش الربح','Margin')+': <b style="color:'+(m>0?'var(--a)':'var(--mut)')+'">'+dvMoney(m)+'</b></small></div>'
   +'<div class="dv-grid2">'
-  +dvField(dvT('سعر الشراء','Cost'),'<input inputmode="numeric" placeholder="0" data-bind="add.cost" value="'+esc(a.cost)+'" '+dvBindPrev('add.cost')+'>')
-  +dvField(dvT('سعر البيع','Price'),'<input inputmode="numeric" placeholder="0" data-bind="add.price" value="'+esc(a.price)+'" '+dvBindPrev('add.price')+'>')
+  +dvField(dvT('سعر الشراء','Cost'),'<input inputmode="numeric" placeholder="0" data-bind="add.cost" value="'+esc(a.cost)+'" '+dvBindRe('add.cost')+'>')
+  +dvField(dvT('سعر البيع','Price'),'<input inputmode="numeric" placeholder="0" data-bind="add.price" value="'+esc(a.price)+'" '+dvBindRe('add.price')+'>')
   +'</div>'
   +'<div class="ph" style="margin:14px 0 8px"><h2>'+ic('shield')+dvT('الضمان','Warranty')+'</h2></div>'
   +'<div class="dv-grid2">'
@@ -4637,7 +4599,17 @@ function dvViewAdd(){
   +dvField(dvT('ملاحظات','Notes'),'<textarea rows="2" data-bind="add.notes" '+dvBind('add.notes')+'>'+esc(a.notes)+'</textarea>')
   +'<div class="dv-actrow"><button class="btn p" id="dv-save" onclick="dvAddSave(this)">'+ic('check')+dvT('حفظ الجهاز','Save device')+'</button>'
   +'<button class="btn ghost" onclick="dvGo(\'list\')">'+dvT('إلغاء','Cancel')+'</button></div></div>'
-  +'</div><div style="display:grid;gap:var(--gap)">'+dvPrevCard()+dvNote('add')+'</div></div>';
+  +'</div><div style="display:grid;gap:var(--gap)">'
+  +'<div class="dv-rec"><div class="rh"><b>'+ic('box')+dvT('هيدخل المخزون','Goes to stock')+'</b><span class="no">'+esc(a.brand)+' '+esc(a.model||'—')+'</span></div><div class="rb">'
+  +'<div class="dv-kv"><span>'+dvT('الحالة','Condition')+'</span><b>'+esc(dvT(used?'مستعمل':'جديد',''+(used?'Used':'New')))+(used&&a.grade?' · '+esc(a.grade):'')+(used&&a.batt?' · '+esc(a.batt)+'%':'')+'</b></div>'
+  +'<div class="dv-kv"><span>'+dvT('المساحة','Storage')+'</span><b>'+esc(a.storage)+(a.color?' · '+esc(dvColor(a.color)):'')+'</b></div>'
+  +'<div class="dv-kv"><span>IMEI</span><b dir="ltr">'+esc(a.imei||'—')+'</b></div>'
+  +'<div class="dv-kv"><span>'+dvT('سعر الشراء','Cost')+'</span><b>'+dvMoney(a.cost)+'</b></div>'
+  +'<div class="dv-kv"><span>'+dvT('سعر البيع','Price')+'</span><b>'+dvMoney(a.price)+'</b></div>'
+  +'<div class="dv-kv"><span>'+dvT('هامش الربح','Margin')+'</span><b style="color:'+(m>0?'var(--a)':'var(--mut)')+'">'+dvMoney(m)+'</b></div>'
+  +'<div class="dv-kv"><span>'+dvT('الضمان','Warranty')+'</span><b>'+(+a.wMonths||0)+' '+dvT('شهور','months')+' · '+esc(a.wStart==='fixed'?dvT('تاريخ محدد','Fixed'):dvT('يوم البيع','Sale day'))+'</b></div>'
+  +'</div><div class="foot"><span>'+esc(a.branch||dvT('الفرع الرئيسي','Main branch'))+'</span><span>'+dvD(a.bought||dvToday())+'</span></div></div>'
+  +dvNote('add')+'</div></div>';
 }
 function dvAddSave(btn){
   var a=DV.add, model=String(a.model||'').trim(), imei=String(a.imei||'').trim();
@@ -4647,16 +4619,15 @@ function dvAddSave(btn){
   if(dup){ toast(dvT('الـ IMEI ده متسجل قبل كده: ','This IMEI is already saved: ')+dup.brand+' '+dup.model,true,true); return }
   var cost=+a.cost||0, price=+a.price||(Math.round(cost*1.25/100)*100);
   var used=a.cond==='used';
-  var row={imei:imei,brand:String(a.brand||'').trim(),model:model,color:a.color||'',storage:a.storage||'',ram:a.ram||'',
+  dvBusy(btn,true);
+  sb.from('devices').insert({imei:imei,brand:a.brand||'',model:model,color:a.color||'',storage:a.storage||'',
     cond:a.cond,grade:used?(a.grade||''):'',batt:used?(+a.batt||null):null,cost:cost,price:price,
     w_months:+a.wMonths||0,w_start:a.wStart||'sale',supplier:a.supplier||'',branch:a.branch||'',
-    bought:a.bought||dvToday(),status:'stock',notes:a.notes||''};
-  dvBusy(btn,true);
-  sb.from('devices').insert(row).select().then(function(r){
+    bought:a.bought||dvToday(),status:'stock',notes:a.notes||''}).select().then(function(r){
       dvBusy(btn,false);
       if(r.error){ toast(dvT('مادخلش: ','Not saved: ')+r.error.message,true,true); return }
       if(r.data&&r.data[0]) DV.devices.unshift(r.data[0]);
-      else { row.id='n'+Date.now(); DV.devices.unshift(row) }
+      else DV.devices.unshift({id:'n'+Date.now(),imei:imei,brand:a.brand,model:model,color:a.color,storage:a.storage,cond:a.cond,grade:used?a.grade:'',batt:used?(+a.batt||null):null,cost:cost,price:price,w_months:+a.wMonths||0,w_start:a.wStart,supplier:a.supplier,branch:a.branch,bought:a.bought||dvToday(),status:'stock',notes:a.notes});
       toast(dvT('اتحفظ الجهاز ودخل المخزون','Device saved to stock'));
       DV.add.imei='';DV.add.model='';DV.add.color='';DV.add.batt='';DV.add.cost='';DV.add.price='';DV.add.supplier='';DV.add.notes='';
       DV.dev='list';DV.filter='stock';dvRender();
@@ -4707,9 +4678,9 @@ function dvViewList(){
     +'</div>'
     +dvSegs(segs,'dvFilter')
     +'<div class="glass panel" style="padding:0 6px 4px"><div class="ph" style="padding:12px 8px 6px"><h2>'+ic('list')+dvT('قائمة الأجهزة','Devices list')+' <small style="color:var(--mut);font-weight:700">'+rows.length+'</small></h2></div>'
-    +'<div style="overflow-x:auto"><table class="dv-tbl"><colgroup><col class="dv-cdev" style="width:28%"><col class="dv-cstat" style="width:11%"><col class="dv-mhide" style="width:10%"><col class="dv-cprice" style="width:11%"><col class="dv-mhide" style="width:10%"><col class="dv-cram" style="width:9%"><col class="dv-cage" style="width:11%"><col class="dv-mhide" style="width:10%"></colgroup>'
-    +'<thead><tr><th>'+dvT('الجهاز','Device')+'</th><th>'+dvT('الحالة','Status')+'</th><th class="dv-mhide">'+dvT('الشراء','Cost')+'</th><th>'+dvT('البيع','Price')+'</th><th class="dv-mhide">'+dvT('الربح','Profit')+'</th><th class="dv-cram">'+dvT('الرام','RAM')+'</th><th>'+dvT('المدة','Age')+'</th><th class="dv-mhide">'+dvT('الضمان','Warranty')+'</th></tr></thead><tbody>'
-    +(rows.length?rows.map(dvRow).join(''):'<tr><td colspan="8" class="dv-empty">'+dvT('مفيش أجهزة في الفلتر ده','Nothing in this filter')+'</td></tr>')
+    +'<div class="dv-tblwrap"><table class="dv-tbl"><colgroup><col class="dv-cdev" style="width:33%"><col class="dv-cstat" style="width:12%"><col class="dv-mhide" style="width:12%"><col class="dv-cprice" style="width:12%"><col class="dv-mhide" style="width:11%"><col class="dv-cage" style="width:10%"><col class="dv-mhide" style="width:10%"></colgroup>'
+    +'<thead><tr><th>'+dvT('الجهاز','Device')+'</th><th>'+dvT('الحالة','Status')+'</th><th class="dv-mhide">'+dvT('الشراء','Cost')+'</th><th>'+dvT('البيع','Price')+'</th><th class="dv-mhide">'+dvT('الربح','Profit')+'</th><th>'+dvT('المدة','Age')+'</th><th class="dv-mhide">'+dvT('الضمان','Warranty')+'</th></tr></thead><tbody>'
+    +(rows.length?rows.map(dvRow).join(''):'<tr><td colspan="7" class="dv-empty">'+dvT('مفيش أجهزة في الفلتر ده','Nothing in this filter')+'</td></tr>')
     +'</tbody></table></div></div>';
 }
 function dvRow(d){
@@ -4725,20 +4696,14 @@ function dvRow(d){
   return '<tr onclick="dvDetail(\''+d.id+'\')">'
     +'<td><div class="dv-cell"><span class="dv-ico '+(idle?'warn':'')+'">'+ic('store')+'</span><div class="tt"><b>'+esc(d.brand+' '+d.model)+'</b>'
     +'<small><span class="dv-only-lg">'+esc(d.storage||'')+' · '+esc(dvColor(d.color||''))+' · '+esc(String(d.imei||'').slice(-6))+'</span>'
-    +'<span class="dv-only-sm">'+esc((sold?dvT('مباع','Sold'):d.status==='stock'?dvT('متاح','Available'):dvT('صيانة','Repair'))
-      +' · '+d.brand
-      +(d.storage?' · '+d.storage:'')
-      +(d.ram?' · '+d.ram:'')
-      +' · '+dvNum(price)
-      +(sold?' · '+dvNum(dvDays(d.sold_date))+' '+dvT('يوم','days'):d.status==='stock'?' · '+dvNum(dvIdle(d))+' '+dvT('يوم','days'):''))+'</span></small></div></div></td>'
+    +'<span class="dv-only-sm">'+esc(d.brand)+' · '+esc(d.storage||'')+' · '+dvNum(price)+'</span></small></div></div></td>'
     +'<td>'+badge+'</td><td class="dv-mhide dimtxt">'+dvNum(d.cost)+'</td><td>'+dvNum(price)+'</td>'
-    +'<td class="dv-mhide '+(sold?'pos':'dimtxt')+'">'+dvNum(prof)+'</td>'
-    +'<td class="dv-cram">'+esc(d.ram||'—')+'</td><td>'+age+'</td><td class="dv-mhide">'+w+'</td></tr>';
+    +'<td class="dv-mhide '+(sold?'pos':'dimtxt')+'">'+dvNum(prof)+'</td><td>'+age+'</td><td class="dv-mhide">'+w+'</td></tr>';
 }
 function dvDetail(id){
   var d=DV.devices.find(function(x){return x.id===id}); if(!d)return;
   var sold=d.status==='sold', e=dvEnd(d);
-  var rows=[[dvT('الماركة','Brand'),d.brand+' '+d.model],[dvT('المساحة','Storage'),(d.storage||'')+(d.ram?' · '+d.ram:'')+' · '+dvColor(d.color||'')],
+  var rows=[[dvT('الماركة','Brand'),d.brand+' '+d.model],[dvT('المساحة','Storage'),(d.storage||'')+' · '+dvColor(d.color||'')],
     ['IMEI',d.imei||'—'],[dvT('الحالة','Condition'),dvT(d.cond==='new'?'جديد':'مستعمل',d.cond==='new'?'New':'Used')+(d.grade?' · '+d.grade:'')+(d.batt?' · '+d.batt+'%':'')],
     [dvT('سعر الشراء','Cost'),dvMoney(d.cost)],[dvT('سعر البيع','Price'),dvMoney(sold?d.sold_price:d.price)],
     [dvT('الربح','Profit'),dvMoney(sold?((+d.sold_price||0)-(+d.cost||0)):((+d.price||0)-(+d.cost||0)))],
@@ -4818,10 +4783,9 @@ function dvViewBuy(){
   +'<div class="glass panel"><div class="ph"><h2>'+ic('cart')+dvT('بيانات الجهاز','Device details')+'</h2></div>'
   +'<div class="dv-grid2">'
   +dvField('IMEI / '+dvT('سيريال','serial'),'<input dir="ltr" data-bind="buy.imei" value="'+esc(b.imei)+'" '+dvBindRe('buy.imei')+'>')
-  +dvField(dvT('الماركة','Brand'),dvPick('buy.brand',b.brand,'dv-dl-brands',dvT('اكتب الماركة','Type the brand')))
-  +dvField(dvT('الموديل','Model'),dvPick('buy.model',b.model,'dv-dl-models',dvT('اكتب الموديل','Type the model')))
-  +dvField(dvT('المساحة','Storage'),dvPick('buy.storage',b.storage,'dv-dl-storage','128GB'))
-+dvField(dvT('الرام','RAM'),dvPick('buy.ram',b.ram,'dv-dl-ram','8GB'))
+  +dvField(dvT('الماركة','Brand'),'<select data-bind="buy.brand" onchange="dvSet(\'buy.brand\',this.value)">'+['Apple','Samsung','Xiaomi','Oppo','Infinix','Honor','Realme','Tecno','Nokia'].map(function(x){return '<option '+(b.brand===x?'selected':'')+'>'+x+'</option>'}).join('')+'</select>')
+  +dvField(dvT('الموديل','Model'),'<input data-bind="buy.model" value="'+esc(b.model)+'" '+dvBindRe('buy.model')+'>')
+  +dvField(dvT('المساحة','Storage'),'<select data-bind="buy.storage" onchange="dvSet(\'buy.storage\',this.value)">'+['32GB','64GB','128GB','256GB','512GB','1TB'].map(function(x){return '<option '+(b.storage===x?'selected':'')+'>'+x+'</option>'}).join('')+'</select>')
   +dvField(dvT('اللون','Color'),'<input data-bind="buy.color" value="'+esc(b.color)+'" '+dvBind('buy.color')+'>')
   +dvField(dvT('درجة الحالة','Grade'),'<div class="dv-split">'+['A','B','C'].map(function(g){return '<button class="'+(b.grade===g?'on':'')+'" onclick="dvSet(\'buy.grade\',\''+g+'\');dvRender()">'+g+'</button>'}).join('')+'</div>')
   +dvField(dvT('صحة البطارية %','Battery %'),'<input inputmode="numeric" data-bind="buy.batt" value="'+esc(b.batt)+'" '+dvBindRe('buy.batt')+'>')
@@ -4850,14 +4814,14 @@ function dvBuy(btn){
   var b=DV.buy, cost=+b.price||0;
   if(!b.model){ toast(dvT('اكتب الموديل الأول','Enter the model first'),true); return }
   dvBusy(btn,true);
-  sb.from('devices').insert({imei:b.imei,brand:b.brand,model:b.model,color:b.color,storage:b.storage,ram:b.ram||'',cond:b.cond,grade:b.grade,
+  sb.from('devices').insert({imei:b.imei,brand:b.brand,model:b.model,color:b.color,storage:b.storage,cond:b.cond,grade:b.grade,
     batt:+b.batt||null,cost:cost,price:Math.round(cost*1.25/100)*100,w_months:+b.remain||0,w_start:'sale',
     supplier:dvT('عميل — شراء','Customer'),branch:'',bought:dvToday(),status:'stock',notes:''}).select().then(function(r){
       dvBusy(btn,false);
       if(r.error){ toast(dvT('مادخلش: ','Not saved: ')+r.error.message,true,true); return }
       if(r.data&&r.data[0]) DV.devices.unshift(r.data[0]);
       toast(dvT('الجهاز دخل المخزون','Device added to stock'));
-      b.imei='';b.model='';b.color='';b.batt='';b.price='';b.customer='';b.phone='';b.ram='';
+      b.imei='';b.model='';b.color='';b.batt='';b.price='';b.customer='';b.phone='';
       DV.dev='list';DV.filter='stock';dvRender();
     });
 }
@@ -4870,10 +4834,9 @@ function dvViewTrade(){
   return '<div class="dv-cols even"><div style="display:grid;gap:var(--gap)">'
   +'<div class="glass panel"><div class="ph"><h2>'+ic('cart')+dvT('جهاز داخل (من الزبون)','Device in (from customer)')+'</h2></div>'
   +'<div class="dv-grid2">'
-  +dvField(dvT('الماركة','Brand'),dvPick('trade.inBrand',t.inBrand,'dv-dl-brands',dvT('اكتب الماركة','Type the brand')))
-  +dvField(dvT('الموديل','Model'),dvPick('trade.inModel',t.inModel,'dv-dl-models',dvT('اكتب الموديل','Type the model')))
-  +dvField(dvT('المساحة','Storage'),dvPick('trade.inStorage',t.inStorage,'dv-dl-storage','128GB'))
-+dvField(dvT('الرام','RAM'),dvPick('trade.inRam',t.inRam,'dv-dl-ram','8GB'))
+  +dvField(dvT('الماركة','Brand'),'<input data-bind="trade.inBrand" value="'+esc(t.inBrand)+'" '+dvBindRe('trade.inBrand')+'>')
+  +dvField(dvT('الموديل','Model'),'<input data-bind="trade.inModel" value="'+esc(t.inModel)+'" '+dvBindRe('trade.inModel')+'>')
+  +dvField(dvT('المساحة','Storage'),'<select data-bind="trade.inStorage" onchange="dvSet(\'trade.inStorage\',this.value)">'+['64GB','128GB','256GB','512GB'].map(function(x){return '<option '+(t.inStorage===x?'selected':'')+'>'+x+'</option>'}).join('')+'</select>')
   +dvField('IMEI','<input dir="ltr" data-bind="trade.inImei" value="'+esc(t.inImei)+'" '+dvBind('trade.inImei')+'>')
   +dvField(dvT('درجة الحالة','Grade'),'<div class="dv-split">'+['A','B','C'].map(function(g){return '<button class="'+(t.inGrade===g?'on':'')+'" onclick="dvSet(\'trade.inGrade\',\''+g+'\');dvRender()">'+g+'</button>'}).join('')+'</div>')
   +dvField(dvT('قيمة جهاز الزبون','Value'),'<input inputmode="numeric" data-bind="trade.inValue" value="'+esc(t.inValue)+'" '+dvBindRe('trade.inValue')+'>')
@@ -4942,7 +4905,7 @@ function mtViewList(){
     +dvKpi(dvT('متوسط أيام الإصلاح','Avg repair days'),dvNum(avg),'','clock')
     +'</div>'+dvSegs(segs,'mtFilter')
     +'<div class="glass panel" style="padding:0 6px 4px"><div class="ph" style="padding:12px 8px 6px"><h2>'+ic('tools')+dvT('تذاكر الصيانة','Tickets')+' <small style="color:var(--mut);font-weight:700">'+rows.length+'</small></h2></div>'
-    +'<div style="overflow-x:auto"><table class="dv-tbl"><colgroup><col class="dv-mdev" style="width:28%"><col class="dv-mhide" style="width:16%"><col class="dv-mhide" style="width:15%"><col class="dv-mhide" style="width:12%"><col class="dv-mstage" style="width:17%"><col class="dv-mhide" style="width:12%"><col class="dv-mhide" style="width:12%"></colgroup>'
+    +'<div class="dv-tblwrap"><table class="dv-tbl"><colgroup><col class="dv-mdev" style="width:25%"><col class="dv-mhide" style="width:15%"><col class="dv-mhide" style="width:15%"><col class="dv-mhide" style="width:11%"><col class="dv-mstage" style="width:16%"><col class="dv-mhide" style="width:9%"><col class="dv-mhide" style="width:9%"></colgroup>'
     +'<thead><tr><th>'+dvT('الجهاز','Device')+'</th><th class="dv-mhide">'+dvT('العطل','Fault')+'</th><th class="dv-mhide">'+dvT('الزبون','Customer')+'</th><th class="dv-mhide">'+dvT('الاستلام','Intake')+'</th><th>'+dvT('المرحلة','Stage')+'</th><th class="dv-mhide">'+dvT('الوعد','Promise')+'</th><th class="dv-mhide">'+dvT('السعر','Price')+'</th></tr></thead><tbody>'
     +(rows.length?rows.map(mtRow).join(''):'<tr><td colspan="7" class="dv-empty">'+dvT('مفيش تذاكر في الفلتر ده','No tickets in this filter')+'</td></tr>')
     +'</tbody></table></div></div>';
@@ -4954,7 +4917,7 @@ function mtRow(t){
     :'<span class="dv-bdg info">'+dvStage(t.stage)+'</span>';
   return '<tr onclick="mtDetail(\''+t.id+'\')">'
     +'<td><div class="dv-cell"><span class="dv-ico '+(t.stage==='delivered'?'dim':t.stage==='ready'?'':'warn')+'">'+ic('tools')+'</span><div class="tt"><b>'+esc(t.device||'')+'</b>'
-    +'<small><span class="dv-only-lg">#'+esc(t.no)+' · '+esc(String(t.imei||'').slice(-6))+'</span><span class="dv-only-sm">#'+esc(t.no)+' · '+esc(dvStage(t.stage))+(t.fault?' · '+esc(t.fault):'')+(t.customer?' · '+esc(t.customer):'')+'</span></small></div></div></td>'
+    +'<small><span class="dv-only-lg">#'+esc(t.no)+' · '+esc(String(t.imei||'').slice(-6))+'</span><span class="dv-only-sm">#'+esc(t.no)+' · '+esc(t.fault||'')+'</span></small></div></div></td>'
     +'<td class="dv-mhide">'+esc(t.fault||'')+'</td><td class="dv-mhide dimtxt">'+esc(t.customer||'')+'</td>'
     +'<td class="dv-mhide dimtxt">'+dvDs(t.intake)+'</td>'
     +'<td>'+b+'<div class="dv-promise-sm">'+dvDs(t.promise)+'</div></td>'
@@ -5047,17 +5010,6 @@ function mtOpenTicket(btn){
   document.head.appendChild(st);
 })();
 
-/* ===== قوائم الاقتراحات في الصفحة مرة واحدة ===== */
-(function(){
-  try{
-    if(document.getElementById('dv-dl-brands')) return;
-    var d=document.createElement('div');
-    d.style.display='none';
-    d.innerHTML=dvDl('dv-dl-brands',DV_LISTS.brands)+dvDl('dv-dl-models',DV_LISTS.models)
-      +dvDl('dv-dl-storage',DV_LISTS.storage)+dvDl('dv-dl-ram',DV_LISTS.ram)+dvDl('dv-dl-colors',DV_LISTS.colors);
-    document.body.appendChild(d);
-  }catch(e){}
-})();
 /* ================= ضمان فتح التابين من أي مسار تنقل ================= */
 (function(){
   if(typeof window.showView!=='function') return;
