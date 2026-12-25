@@ -2826,6 +2826,7 @@ async function loadSettings(){
     var r=await sb.from('settings').select('*').in('key',['custom_types','branches','prefs','wallets','debts','wallet_map']);
     if(r.error){toast((LANG==='ar'?'مشكلة في تحميل الإعدادات: ':'Could not load settings: ')+r.error.message,true,true);return}
     (r.data||[]).forEach(function(row){
+      if(row.updated_at)SET_TS[row.key]=row.updated_at;
       if(row.key==='custom_types'&&Array.isArray(row.value)){
         CUSTOM_TYPES=row.value.map(function(t){return [t.id,t.ar,t.en||t.ar,t.icon||'tag',t.kind==='ex'?'ex':'in',1]});
       }
@@ -2849,10 +2850,28 @@ async function loadSettings(){
     applyPrefs();applyLang();
   }catch(e){}
 }
+var SET_TS={};   /* آخر updated_at اتقرا لكل مفتاح — بيمنع الكتابة فوق تعديل جهاز تاني من غير ما نعرف */
 async function saveSetting(key,val){
   try{
-    var r=await sb.from('settings').upsert({key:key,value:val,updated_at:new Date().toISOString()},{onConflict:'key'});
-    return r.error||null;
+    var prev=SET_TS[key]||null,nowIso=new Date().toISOString(),r;
+    if(prev){
+      /* بنكتب بس لو النسخة اللي على السيرفر هي نفس اللي شفناها */
+      r=await sb.from('settings').update({value:val,updated_at:nowIso}).eq('key',key).eq('updated_at',prev).select();
+      if(!r.error&&!(r.data&&r.data.length)){
+        /* جهاز تاني عدّل نفس المفتاح في نفس اللحظة: نقرا أحدث نسخة ونعيد المحاولة عليها بدل ما نكتب على العميان */
+        var q=await sb.from('settings').select('updated_at').eq('key',key);
+        var cur=(q&&!q.error&&q.data&&q.data[0])?q.data[0].updated_at:null;
+        r=cur
+          ?await sb.from('settings').update({value:val,updated_at:nowIso}).eq('key',key).eq('updated_at',cur).select()
+          :await sb.from('settings').upsert({key:key,value:val,updated_at:nowIso},{onConflict:'key'}).select();
+        if(!r.error&&!(r.data&&r.data.length))r={error:{message:'settings conflict'}};
+      }
+    }else{
+      r=await sb.from('settings').upsert({key:key,value:val,updated_at:nowIso},{onConflict:'key'}).select();
+    }
+    if(r.error)return r.error;
+    if(r.data&&r.data[0]&&r.data[0].updated_at)SET_TS[key]=r.data[0].updated_at;
+    return null;
   }catch(e){return e}
 }
 var TOAST_T=null;
@@ -3379,7 +3398,7 @@ var CASH_T=0;
 async function loadCash(force){
   if(!force&&CASH_T&&Date.now()-CASH_T<60000)return;
   var r=await sb.from('settings').select('*').in('key',['cash']);
-  if(!r.error){var row=(r.data||[]).find(function(x){return x.key==='cash'});CASH=(row&&row.value&&typeof row.value==='object')?row.value:{}}
+  if(!r.error){var row=(r.data||[]).find(function(x){return x.key==='cash'});if(row&&row.updated_at)SET_TS['cash']=row.updated_at;CASH=(row&&row.value&&typeof row.value==='object')?row.value:{}}
   CASH_T=Date.now();
 }
 function cashDay(){return CASH[BRANCH]||{}}
@@ -3641,8 +3660,10 @@ function devLine(e){
 }
 async function insertEntry(p){
   p.device=DEVSTR;
-  var r=await sb.from('entries').insert(p).select();
-  if(r.error&&/device/i.test(r.error.message||'')){delete p.device;r=await sb.from('entries').insert(p).select()}
+  /* مفتاح منع التكرار: بيتولد مرة واحدة لكل عملية وبيتبعت مع الطلب، فأي إعادة إرسال لنفس العملية مابتسجلش صف تاني */
+  if(!p.client_id)p.client_id=uuid();
+  var r=await sb.from('entries').upsert(p,{onConflict:'client_id',ignoreDuplicates:true}).select();
+  if(r.error&&/device/i.test(r.error.message||'')){delete p.device;r=await sb.from('entries').upsert(p,{onConflict:'client_id',ignoreDuplicates:true}).select()}
   return r;
 }
 function prevOpenVal(k){
@@ -4323,7 +4344,7 @@ function qFind(id){for(var i=0;i<QUEUE.length;i++)if(QUEUE[i].id===id)return QUE
 function qDrop(id){QUEUE=QUEUE.filter(function(x){return x.id!==id});qSave();ENTRIES=ENTRIES.filter(function(x){return x.id!==id});renderAll();renderWalletPick();return Promise.resolve()}
 function queuePending(p,wid){
   DUP_BYPASS=false;
-  var id=uuid(),row={id:id,type:p.type,amount:p.amount,commission:p.commission,note:p.note,branch:p.branch,status:'active',
+  var id=p.client_id||uuid(),row={id:id,client_id:id,type:p.type,amount:p.amount,commission:p.commission,note:p.note,branch:p.branch,status:'active',
     created_at:p.created_at||new Date().toISOString(),pending:true};
   QUEUE.push({id:id,row:row,w:(wid&&wid!=='none')?wid:null,t:Date.now()});qSave();
   ENTRIES=[row].concat(ENTRIES.filter(function(x){return x.id!==id}));
@@ -4336,17 +4357,19 @@ function queuePending(p,wid){
 }
 async function flushQueue(){
   if(FLUSHING||!QUEUE.length||!navigator.onLine)return;
-  FLUSHING=true;var done=0,failed=0,stillOffline=false;
+  FLUSHING=true;var done=0,failed=0,stillOffline=false,QRELOAD=false;
   for(var i=0;i<QUEUE.length;i++){
     var it=QUEUE[i];if(!it)continue;
-    var p=Object.assign({},it.row);delete p.pending;delete p.failed;delete p.err;
+    var p=Object.assign({},it.row);delete p.pending;delete p.failed;delete p.err;delete p.id;
+    if(!p.client_id)p.client_id=it.id;
     var r;
-    try{r=await sb.from('entries').insert(p).select()}catch(e){r={error:{message:(e&&e.message)||'network',network:true}}}
-    if(r.error&&/device/i.test(r.error.message||'')){delete p.device;try{r=await sb.from('entries').insert(p).select()}catch(e){r={error:{message:'network',network:true}}}}
+    try{r=await insertEntry(p)}catch(e){r={error:{message:(e&&e.message)||'network',network:true}}}
     if(!r.error){
       done++;QUEUE=QUEUE.filter(function(x){return x.id!==it.id});qSave();
       var row=r.data&&r.data[0];
       if(row){ENTRIES=ENTRIES.map(function(x){return x.id===it.id?row:x});if(it.w)WMAP[row.id]=it.w;delete WMAP[it.id]}
+      else{/* العملية كانت متسجلة قبل كده بنفس المفتاح: نشيل نسخة الموبايل ونعيد تحميل الشهر */
+        ENTRIES=ENTRIES.filter(function(x){return x.id!==it.id});delete WMAP[it.id];QRELOAD=true}
       continue;
     }
     var msg=(r.error.message||'')+'';
@@ -4361,6 +4384,7 @@ async function flushQueue(){
     ENTRIES=ENTRIES.map(function(x){return x.id===it.id?Object.assign({},x,{pending:true,failed:true,err:msg}):x});
   }
   FLUSHING=false;
+  if(QRELOAD){QRELOAD=false;await loadMonth()}
   if(done){
     try{undoHide()}catch(e){}
     markOwn();renderAll();renderWalletPick();
@@ -5592,7 +5616,7 @@ function mtViewNew(){
 function mtOpenTicket(btn){
   var n=DV.newt, dev=DV.devices.find(function(x){return x.id===n.device});
   dvBusy(btn,true);
-  sb.from('tickets').insert({no:dvNextTicketNo(),device:dev?(dev.brand+' '+dev.model+' · '+(dev.storage||'')):dvT('جهاز من برّه','Outside device'),
+  sb.from('tickets').insert({device:dev?(dev.brand+' '+dev.model+' · '+(dev.storage||'')):dvT('جهاز من برّه','Outside device'),
     imei:n.imei||(dev?dev.imei:''),customer:n.customer,phone:n.phone,fault:n.fault,description:n.desc,conditions:n.conditions,
     stage:'received',intake:dvToday(),promise:n.promise||dvToday(),price:+n.price||0,tech:n.tech,w_months:+n.wMonths||0}).select().then(function(r){
       dvBusy(btn,false);
