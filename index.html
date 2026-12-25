@@ -877,7 +877,7 @@ html[dir=ltr] #utoast .ut-bar{transform-origin:left}
 .wacc{display:flex;align-items:center;gap:11px;padding:12px 0 6px;cursor:pointer}
 .wacc:active{opacity:.85}
 .wacc .nm{flex:1;min-width:0}
-.wacc .nm b{display:block;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wacc .nm b{display:block;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
 .wacc .nm small{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--mut);margin-top:1px;min-width:0}
 .wacc .nm small .d{width:3px;height:3px;border-radius:9px;background:var(--mut);opacity:.6;flex:none}
 .wacc .rem{text-align:end;min-width:86px}
@@ -1144,7 +1144,7 @@ html.lk-strip #pvRail .pvR-ayah{font-size:14px;line-height:1.9}
 html.lk-strip #pvRail .pvR-node .t{font-family:Sora,Cairo,sans-serif}
 
 /* الأرقام: صافي اليوم بطل */
-html.lk-strip .kpis{display:grid!important;grid-template-columns:repeat(3,1fr);gap:1px!important;background:#202027!important;border:1px solid var(--gb)!important;border-radius:8px!important;overflow:hidden;margin-bottom:0!important}
+html.lk-strip .kpis:not(.vhide){display:grid!important;grid-template-columns:repeat(3,1fr);gap:1px!important;background:#202027!important;border:1px solid var(--gb)!important;border-radius:8px!important;overflow:hidden;margin-bottom:0!important}
 html.lk-strip .kpi{background:#101012!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:12px 14px!important;text-align:start!important}
 html.lk-strip .kpi span{font-size:10.5px!important;color:var(--mut)!important;justify-content:flex-start!important;text-align:start!important;min-height:0!important;font-weight:700}
 html.lk-strip .kpi span .ii{position:static!important;opacity:.55;display:inline-flex!important}
@@ -1228,7 +1228,7 @@ html.lk-strip #blocks>[data-blk="kpis"]{order:3}
 html.lk-strip #blocks>[data-blk="month"]{order:4}
 html.lk-strip #blocks>[data-blk="profits"]{order:5}
 @media(max-width:999px){
-  html.lk-strip #blocks{display:flex!important;flex-direction:column!important;gap:10px!important}
+  html.lk-strip #blocks:not(.vhide){display:flex!important;flex-direction:column!important;gap:10px!important}
 }
 
 /* ============ تأكيد قبل الحفظ ============ */
@@ -1659,6 +1659,9 @@ html.dv-tab #blocks,html.dv-tab [data-blk],html.dv-tab .a-entry,html.dv-tab .twi
         <div style="overflow-x:auto"><table><thead><tr><th data-ar="اليوم" data-en="Day">اليوم</th><th data-ar="المفروض" data-en="Expected">المفروض</th><th data-ar="الفعلي" data-en="Counted">الفعلي</th><th data-ar="الفرق" data-en="Difference">الفرق</th></tr></thead><tbody id="cash-hist"></tbody></table></div>
         <div class="empty" id="cash-hist-empty" data-ar="لسه مفيش جرد محفوظ" data-en="No saved counts yet">لسه مفيش جرد محفوظ</div>
       </div>
+      <!-- WALLET LIMITS (opens from the wallets tab) -->
+      <div class="vw vhide" data-v="wlim"><div id="wlim-body"></div></div>
+
       <!-- WALLETS -->
       <div class="glass panel vw vhide" data-v="wallets">
         <div class="ph"><h2><span class="ii" data-i="wallet"></span><span data-ar="المحافظ" data-en="Wallets">المحافظ</span></h2></div>
@@ -2313,7 +2316,7 @@ function renderAll(){
   DAY_LIST=day;
   document.getElementById('today-body').innerHTML=day.map(function(e,i){
     var d=new Date(e.created_at), ex=tKind(e.type)==='ex';
-    return '<tr class="rowlink" onclick="openEntryAct('+i+')"><td><div class="tcell">'+tile(tIcon(e.type),ex,true)+'<div><span>'+esc(tName(e.type))+'</span><small class="num">'+timeStr(d,loc)+(wTag(e)?' · <span style="font-family:Cairo;color:var(--a)">'+esc(wTag(e))+'</span>':'')+(e.note?' · <span style="font-family:Cairo">'+esc(e.note)+'</span>':'')+'</small></div></div></td><td class="num'+(ex?' xc':'')+'">'+fmt(e.amount)+'</td><td class="num" style="color:'+(ex?'var(--ex)':'var(--a)')+'">'+(ex?'-'+fmt(e.amount):fmt(e.commission))+'</td></tr>'
+    return '<tr class="rowlink'+(e.pending?' pend'+(e.failed?' fail':''):'')+'" onclick="openEntryAct('+i+')"><td><div class="tcell">'+tile(tIcon(e.type),ex,true)+'<div><span>'+esc(tName(e.type))+'</span><small class="num">'+(e.pending?'<span class="mchip '+(e.failed?'bad':'pnd')+'">'+(e.failed?L('مرفوضة','Rejected'):L('في الانتظار','Waiting'))+'</span>':timeStr(d,loc))+(wTag(e)?' · <span style="font-family:Cairo;color:var(--a)">'+esc(wTag(e))+'</span>':'')+(e.note?' · <span style="font-family:Cairo">'+esc(e.note)+'</span>':'')+'</small></div></div></td><td class="num'+(ex?' xc':'')+'">'+fmt(e.amount)+'</td><td class="num" style="color:'+(ex?'var(--ex)':'var(--a)')+'">'+(ex?'-'+fmt(e.amount):fmt(e.commission))+'</td></tr>'
   }).join('');
   document.getElementById('today-empty').style.display=day.length?'none':'block';
   var vol=0,prof=0,exp=0;
@@ -2447,7 +2450,9 @@ function renderSettings(){
   if(hd)hd.innerHTML=[['rail',ar?'شريط علوي':'Top rail'],['classic',ar?'الحالي':'Classic']].map(function(x){return '<button class="'+((PREFS.hdr||'rail')===x[0]?'on':'')+'" onclick="setHdr(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');
   var ve=document.getElementById('s-vee');
   if(ve)ve.innerHTML=[['prayer',ar?'مع كل صلاة':'Each prayer'],['1',ar?'دقيقة':'1 min'],['5',ar?'٥ دقايق':'5 min'],['10',ar?'١٠ دقايق':'10 min'],['30',ar?'٣٠ دقيقة':'30 min'],['60',ar?'ساعة':'1 hour']].map(function(x){return '<button class="'+((PREFS.verseEvery||'prayer')===x[0]?'on':'')+'" onclick="setVerseEvery(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');
-  document.getElementById('s-toggles').innerHTML=tg.map(function(x){var on=x[0]==='hour24'?!!PREFS.hour24:PREFS[x[0]]!==false;return '<div class="srow"><div class="nm"><b>'+x[1]+'</b></div><button class="tgl'+(on?' on':'')+'" onclick="setPref(\''+x[0]+'\','+(!on)+');renderSettings()"></button></div>'}).join('');
+  document.getElementById('s-toggles').innerHTML=tg.map(function(x){var on=x[0]==='hour24'?!!PREFS.hour24:PREFS[x[0]]!==false;return '<div class="srow"><div class="nm"><b>'+x[1]+'</b></div><button class="tgl'+(on?' on':'')+'" onclick="setPref(\''+x[0]+'\','+(!on)+');renderSettings()"></button></div>'}).join('')
+    +'<div class="srow"><div class="nm"><b>'+L('إشعارات الصلاة','Prayer notifications')+'</b><small class="mlab">'+L('إشعار مع كل وقت صلاة','A notification at each prayer time')+'</small></div><button class="tgl'+((PREFS.prayerNotif===true&&notifPerm()==='granted')?' on':'')+'" onclick="askPrayerNotif()"></button></div>'
+    +'<div class="srow"><div class="nm"><b>'+L('إشعار تجربة','Test notification')+'</b><small class="mlab">'+(notifPerm()==='granted'?L('شغال على الجهاز ده','On for this device'):L('لسه مطلوب إذن الإشعارات','Permission not granted yet'))+'</small></div><button class="mbtn" onclick="testNotif()">'+L('جرّب','Test')+'</button></div>';
 }
 function renderCatList(){
   var ar=LANG==='ar';
@@ -2601,6 +2606,7 @@ async function showApp(){
   APP_READY=true;
   subscribeRealtime();
   LASTDAYKEY=dkey(new Date());
+  pendingMerge();renderAll();setTimeout(flushQueue,1500);
 }
 async function signIn(){
   var btn=document.getElementById('li-btn');btn.disabled=true;
@@ -2663,13 +2669,16 @@ function monthRange(){
   return [s.toISOString(),e.toISOString()];
 }
 var LM_SEQ=0,OWN_T=0,RT_T=null,PR_SEQ=0,PR_T=null;
-function markOwn(){OWN_T=Date.now()}
-async function loadMonth(){
+function markOwn(){OWN_T=Date.now();MCACHE={};WE_T=0;CASH_T=0}
+var MCACHE={};
+async function loadMonth(force){
   var my=++LM_SEQ;
+  var ck=mkey(viewMonth);
+  if(!force&&MCACHE[ck]&&Date.now()-MCACHE[ck].at<60000){ENTRIES=MCACHE[ck].rows;renderAll();if(VIEW==='ana')renderChart();return}
   var r=monthRange();
   var q=await sb.from('entries').select('*').gte('created_at',r[0]).lt('created_at',r[1]).order('created_at',{ascending:false});
   if(my!==LM_SEQ)return; /* a newer load is running: drop this stale answer */
-  if(!q.error) ENTRIES=q.data||[];
+  if(!q.error){ENTRIES=q.data||[];MCACHE[ck]={at:Date.now(),rows:ENTRIES}}
   renderAll();
   if(VIEW==='ana')renderChart();
   if(VIEW==='search'&&SEARCH_AFTER){SEARCH_AFTER=false;runSearch()}
@@ -2677,13 +2686,25 @@ async function loadMonth(){
 function subscribeRealtime(){
   sb.channel('entries-live').on('postgres_changes',{event:'*',schema:'public',table:'entries'},function(){
     if(Date.now()-OWN_T<2500)return; /* our own change is already on screen */
-    clearTimeout(RT_T);RT_T=setTimeout(loadMonth,400);
+    clearTimeout(RT_T);RT_T=setTimeout(function(){MCACHE={};WE_T=0;loadMonth(true)},400);
   }).subscribe();
   sb.channel('settings-live').on('postgres_changes',{event:'*',schema:'public',table:'settings'},function(){loadSettings()}).subscribe();
 }
 /* ---------- entry actions: edit / delete (soft, restorable) ---------- */
 function openEntryAct(i,canc){
   ACT_ENTRY=(canc?CANC_LIST:DAY_LIST)[i]; if(!ACT_ENTRY)return;
+  if(ACT_ENTRY.pending){
+    var ar0=LANG==='ar',d0=new Date(ACT_ENTRY.created_at);
+    document.getElementById('ea-sum').innerHTML=tile(tIcon(ACT_ENTRY.type),tKind(ACT_ENTRY.type)==='ex')+' '+esc(tName(ACT_ENTRY.type))+' — <span class="num">'+fmt(ACT_ENTRY.amount)+'</span> '+esc(cur())
+      +'<br><small style="color:var(--mut)">'+d0.toLocaleDateString(ar0?'ar-EG':'en-GB',{day:'numeric',month:'long'})+' '+timeStr(d0,ar0?'ar-EG':'en-GB')
+      +' — '+(ACT_ENTRY.failed?L('الخادم رفض العملية دي، مش هتضيع','The server rejected this one, it is not lost'):L('مستنية النت عشان تترفع','Waiting for the connection to upload'))+'</small>'
+      +(ACT_ENTRY.err?'<br><small style="color:var(--ex);direction:ltr;display:block">'+esc(ACT_ENTRY.err)+'</small>':'');
+    document.getElementById('ea-actions').innerHTML=
+      (ACT_ENTRY.failed?'<button class="btn p" onclick="retryOne(\''+ACT_ENTRY.id+'\')">'+ic('undo')+L('إعادة المحاولة','Retry')+'</button>':'')
+      +'<button class="btn danger" onclick="qDrop(\''+ACT_ENTRY.id+'\');closeEModal()">'+ic('trash')+L('حذف','Delete')+'</button>'
+      +'<button class="btn ghost" onclick="closeEModal()">'+L('رجوع','Back')+'</button>';
+    document.getElementById('emodal').classList.add('open');return;
+  }
   var ar=LANG==='ar', loc=ar?'ar-EG':'en-GB';
   var d=new Date(ACT_ENTRY.created_at);
   var ex=tKind(ACT_ENTRY.type)==='ex';
@@ -2819,13 +2840,17 @@ async function addEntry(){
   }
   var p={type:type,amount:amount,commission:comm,note:note,branch:BRANCH};
   var st=entryStamp();if(st)p.created_at=st.toISOString();
-  var r=await insertEntry(p);
+  var r;
+  if(!navigator.onLine){btn.disabled=false;rememberSave(type,amount);queuePending(p,vv('f-wallet'));return}
+  try{r=await insertEntry(p)}catch(er){r={error:{message:(er&&er.message)||'network',network:true}}}
+  if(r.error&&r.error.network){btn.disabled=false;rememberSave(type,amount);queuePending(p,vv('f-wallet'));return}
   btn.disabled=false;
   if(r.error){DUP_BYPASS=false;err.textContent=LANG==='ar'?'حصل خطأ أثناء الحفظ، حاول تاني':'Save failed, try again';toast(LANG==='ar'?'العملية متسجلتش':'Entry not saved',true);return}
   document.getElementById('f-amount').value='';document.getElementById('f-comm').value='';document.getElementById('f-note').value='';
   markOwn();
   var row=r.data&&r.data[0];
   if(row)await tagWallet(row.id);
+  if(row)limCheck(WMAP[row.id]);
   rememberSave(type,amount);
   if(row&&inMonth(row.created_at,viewMonth)){ENTRIES=[row].concat(ENTRIES.filter(function(x){return x.id!==row.id}));renderAll()}
   else await loadMonth();
@@ -2963,6 +2988,7 @@ function renderTabs(){
 function showView(v){
   if(v==='more'){openMore();return}
   VIEW=v;
+  document.documentElement.classList.toggle('v-daily',v==='daily'||v==='cash');
   document.querySelectorAll('.vw').forEach(function(el){el.classList.toggle('vhide',el.getAttribute('data-v').split(' ').indexOf(v)<0)});
   document.getElementById('layout').classList.add('one');
   var bn=document.getElementById('bnav'),bts=bn?Array.prototype.filter.call(bn.children,function(b){return b.tagName==='BUTTON'}):[];
@@ -2976,8 +3002,9 @@ function showView(v){
 function refreshView(){
   if(VIEW==='ana'){renderChart();renderCompare()}
   else if(VIEW==='search'){fillSearchSelects();runSearch()}
-  else if(VIEW==='cash'){loadCash().then(renderCash)}
+  else if(VIEW==='cash'){if(CASH_T&&Date.now()-CASH_T<60000)renderCash();else loadCash().then(renderCash)}
   else if(VIEW==='wallets')renderWallets();
+  else if(VIEW==='wlim')renderWLim();
   else if(VIEW==='debts')renderDebts();
   else if(VIEW==='reports')renderReports();
   else if(VIEW==='devices')dvOpen();
@@ -3109,9 +3136,12 @@ var CASH={};
 var DEFAULT_CASH={transfer:'profit',receive:'profit',topup:'profit',epay:'profit',hw:'profit',sw:'profit',sale:'profit',purchase:'profit',exchange:'profit',expense:'out'};
 function cashRule(t){var r=(PREFS.cashRules||{})[t];if(r)return r;if(DEFAULT_CASH[t])return DEFAULT_CASH[t];return tKind(t)==='ex'?'out':'profit'}
 function cashEffect(e){var r=cashRule(e.type);return r==='in'?+e.amount:(r==='out'?-e.amount:(r==='profit'?+e.commission:0))}
-async function loadCash(){
+var CASH_T=0;
+async function loadCash(force){
+  if(!force&&CASH_T&&Date.now()-CASH_T<60000)return;
   var r=await sb.from('settings').select('*').in('key',['cash']);
   if(!r.error){var row=(r.data||[]).find(function(x){return x.key==='cash'});CASH=(row&&row.value&&typeof row.value==='object')?row.value:{}}
+  CASH_T=Date.now();
 }
 function cashDay(){return CASH[BRANCH]||{}}
 function prevCount(k){
@@ -3569,14 +3599,17 @@ function extraRefresh(){try{walletHint();
 }catch(e){}}
 
 /* ---------- wallet data ---------- */
-async function loadWE(){
-  if(!WALLETS.length){WE=[];return}
+var WE_T=0;
+async function loadWE(force){
+  if(!force&&WE_T&&Date.now()-WE_T<60000)return;
+  if(!WALLETS.length){WE=[];WE_T=Date.now();return}
   var since=WALLETS.reduce(function(m,w){return w.since<m?w.since:m},WALLETS[0].since),out=[],from=0;
   for(var g=0;g<30;g++){
     var q=await sb.from('entries').select('id,type,amount,status,created_at').in('type',walletTypeIds()).gte('created_at',since).order('created_at',{ascending:false}).range(from,from+999);
     if(q.error)break;var d=q.data||[];out=out.concat(d);if(d.length<1000)break;from+=1000;
   }
   WE=out.filter(function(e){return e.status!=='cancelled'&&WMAP[e.id]});
+  WE_T=Date.now();
 }
 function monthStart(d){d=d||new Date();return new Date(d.getFullYear(),d.getMonth(),1).getTime()}
 function mkey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
@@ -3624,14 +3657,20 @@ function walletHint(){
   if(counts&&a>s.rem)warn='<br><span style="color:var(--ex)">'+L('تنبيه: العملية دي أكبر من المتبقي من الحد الشهري ('+fmt(Math.max(0,s.rem))+')','Heads up: this is more than the remaining monthly limit ('+fmt(Math.max(0,s.rem))+')')+'</span>';
   h.innerHTML=txt+warn;
 }
+function wePatch(id,wid){
+  var row=ENTRIES.find(function(x){return x.id===id});
+  if(!row){WE_T=0;return}
+  if(wid&&wid!=='none'&&wFind(wid)){if(!WE.some(function(x){return x.id===id}))WE.push({id:id,type:row.type,amount:row.amount,status:row.status,created_at:row.created_at})}
+  else{WE=WE.filter(function(x){return x.id!==id})}
+}
 var WMAP_T=null;
 function queueWMapSave(){clearTimeout(WMAP_T);WMAP_T=setTimeout(function(){saveWMap()},900)}
 async function tagWallet(id){
   var vis=document.getElementById('ff-wallet').style.display!=='none',v=vis?vv('f-wallet'):'none',had=WMAP[id];
   if(v&&v!=='none'&&wFind(v)){WMAP[id]=v;localStorage.setItem('opa-last-wallet',v)}else delete WMAP[id];
   if(WMAP[id]!==had)queueWMapSave();
-  /* the wallet figures are not on the save path: refresh them in the background */
-  loadWE().then(renderWalletPick,function(){});
+  /* keep the figures in memory: no refetch on the save path */
+  wePatch(id,v);renderWalletPick();
 }
 
 /* ---------- wallets tab ---------- */
@@ -3641,6 +3680,7 @@ function wDLim(w){return (w.dlimit===undefined||w.dlimit===null||w.dlimit==='')?
 function wPct(u,l){return l>0?Math.round(u/l*100):0}
 function wBarCls(p){return p>=100?'low':(p>=80?'warn':'')}
 function wNumCol(p,ok){return p>=100?'var(--ex)':(p>=80?'var(--warn)':ok)}
+function wRemCol(rp){return rp<=10?'var(--lim-out)':(rp<30?'var(--lim-hot)':(rp<60?'var(--lim-warn)':'var(--tx)'))}
 function wRuleTxt(w){return w.only==='transfer'?L('يُحسب: تحويل فقط','Counts: transfers only'):L('يُحسب: تحويل + استلام','Counts: transfers + receipts')}
 function wNear(s){return s.mpct>=80||s.dpct>=100}
 function wState(s){
@@ -3662,13 +3702,15 @@ function wToggle(id){
 function wOnly(id,v){WONLY_TMP[id]=v;var b=document.getElementById('w-only-'+id);if(!b)return;var c=b.children;c[0].classList.toggle('on',v!=='transfer');c[1].classList.toggle('on',v==='transfer')}
 function wRowHTML(w,s){
   var mp=s.mpct,dp=s.dpct,open=WOPEN===w.id,st=wState(s);
+  var rpv=s.lim>0?Math.round(Math.max(0,s.rem)/s.lim*100):0, sc=wStateChip(rpv);
   var h='<div class="witem'+(open?' open':'')+'">';
-  h+='<div class="wacc" onclick="wToggle(\''+w.id+'\')" role="button" tabindex="0" aria-expanded="'+(open?'true':'false')+'">';
+  h+='<div class="wacc" onclick="wlimOpen(\''+w.id+'\')" role="button" tabindex="0" aria-label="'+esc(L('حدود المحفظة','Wallet limits'))+'">';
   h+=tile('wallet',false,true);
-  h+='<span class="nm"><b>'+esc(wName(w))+'</b><small><span>'+esc(wProv(w))+'</span>'+(w.phone?'<span class="d"></span><span class="mnum">'+esc(w.phone)+'</span>':'')+'</small></span>';
-  h+='<span class="rem"><b class="mnum" style="color:'+wNumCol(mp,'var(--tx)')+'">'+fmt(Math.max(0,s.rem))+'</b><small>'+L('متبقي الشهر','Left this month')+'</small></span>';
-  h+=ic('chevR','i wchev')+'</div>';
-  h+='<div class="wbarwrap"><div class="mbar '+wBarCls(mp)+'"><i style="width:'+Math.min(100,Math.max(0,mp))+'%"></i></div></div>';
+  h+='<span class="nm"><b>'+esc(wName(w))+'</b><small>'+(sc?'<span class="wst lv-'+sc.cls+'">'+esc(sc.t)+'</span>':'')+(w.phone?'<span class="mnum">'+esc(w.phone)+'</span>':'<span>'+esc(wProv(w))+'</span>')+'</small></span>';
+  var rp=rpv, lv=wlimLevel(rp);
+  h+='<span class="rem"><b class="mnum" style="color:'+wRemCol(rp)+'">'+fmt(Math.max(0,s.rem))+'</b><small>'+L('متبقي الشهر','Left this month')+'</small></span>';
+  h+=ic(LANG==='ar'?'chevL':'chevR','i wchev')+'</div>';
+  h+='<div class="wbarwrap"><div class="mbar lv-'+lv+'"><i style="width:'+Math.min(100,Math.max(0,rp))+'%"></i></div></div>';
   if(open)h+=wDetailHTML(w,s,st);
   h+='</div>';
   return h;
@@ -3682,11 +3724,11 @@ function wDetailHTML(w,s,st){
     +'<div class="wtr"><span class="rl">'+L('اليومي','Daily')+'</span>'
       +'<span class="v mnum">'+fmt(s.dlim)+'</span><span class="v mnum">'+fmt(s.dused)+'</span>'
       +'<span class="v mnum" style="color:'+wNumCol(dp,'var(--a)')+'">'+fmt(Math.max(0,s.drem))+'</span>'
-      +'<div class="mbar '+wBarCls(dp)+'"><i style="width:'+Math.min(100,Math.max(0,dp))+'%"></i></div></div>'
+      +'<div class="mbar lv-'+wlimLevel(100-dp)+'"><i style="width:'+Math.min(100,Math.max(0,100-dp))+'%"></i></div></div>'
     +'<div class="wtr"><span class="rl">'+L('الشهري','Monthly')+'</span>'
       +'<span class="v mnum">'+fmt(s.lim)+'</span><span class="v mnum">'+fmt(s.used)+'</span>'
       +'<span class="v mnum" style="color:'+wNumCol(mp,'var(--a)')+'">'+fmt(Math.max(0,s.rem))+'</span>'
-      +'<div class="mbar '+wBarCls(mp)+'"><i style="width:'+Math.min(100,Math.max(0,mp))+'%"></i></div></div>'
+      +'<div class="mbar lv-'+wlimLevel(100-mp)+'"><i style="width:'+Math.min(100,Math.max(0,100-mp))+'%"></i></div></div>'
     +'</div>';
   h+='<div class="wgrid">'
     +wIn('w-lab-'+id,L('الاسم المختصر','Short label'),w.label||'','text','maxlength="24"')
@@ -3812,6 +3854,267 @@ async function wDelete(id){
   undoToast(L('اتحذفت '+w.ar,'Deleted '+wName(w)),async function(){WALLETS.splice(idx,0,w);await saveWallets();await renderWallets(true);renderWalletPick()},7000);
 }
 
+
+/* ---------- wallet limits screen ---------- */
+var WLIM_ID=null,WLIM_EDIT=false,WLIM_MENU=false;
+function wlimOpen(id){if(!wFind(id))return;WLIM_ID=id;WLIM_EDIT=false;WLIM_MENU=false;showView('wlim')}
+function wlimClose(){showView('wallets')}
+function wlimEdit(){WLIM_EDIT=!WLIM_EDIT;WLIM_MENU=false;renderWLim()}
+function wlimMenu(){WLIM_MENU=!WLIM_MENU;WLIM_EDIT=false;renderWLim()}
+function wlimOnly(v){if(!WLIM_ID)return;WONLY_TMP[WLIM_ID]=v;renderWLim()}
+async function wlimSave(){var id=WLIM_ID;await wSave(id);WLIM_EDIT=false;renderWLim()}
+async function wlimDelete(){var id=WLIM_ID;WLIM_MENU=false;await wDelete(id);WLIM_ID=null;showView('wallets')}
+async function wlimReset(which){
+  var w=wFind(WLIM_ID);if(!w)return;
+  if(which==='day'){w.used0d=0;w.used0day=''}else{w.used0=0;w.used0m=''}
+  var e=await saveWallets();if(e)return;
+  renderWLim();renderWalletPick();toast(L('اتصفّر','Reset done'));
+}
+/* four levels by what is LEFT of the limit */
+function wlimLevel(remPct){if(remPct<=0)return 'out';if(remPct<10)return 'out';if(remPct<30)return 'hot';if(remPct<60)return 'warn';return 'ok'}
+function wlimCard(key,title,used,lim,rem){
+  var remPct=lim>0?Math.round(rem/lim*100):0, usedPct=lim>0?Math.round(used/lim*100):0;
+  var lvl=wlimLevel(remPct), cu=cur();
+  var h='<div class="limcard lv-'+lvl+'" data-lim="'+key+'">';
+  h+='<div class="limtop"><span class="lname">'+esc(title)+'</span><b class="lamt mnum">'+fmt(lim)+' <small>'+esc(cu)+'</small></b></div>';
+  h+='<div class="limrem">'+L('متبقي','Remaining')+' <b class="mnum">'+fmt(Math.max(0,rem))+'</b> '+esc(cu)+
+     '</div>';
+  h+='<div class="limbar"><i style="width:'+Math.min(100,Math.max(0,lim>0?remPct:0))+'%"></i></div>';
+  h+='</div>';
+  return h;
+}
+function wlimEditHTML(w,s){
+  var id=w.id;
+  var h='<div class="limedit">';
+  h+='<div class="limedit-hd">'+tile('wallet',false,true)+'<b>'+esc(wName(w))+'</b></div>';
+  h+='<div class="wgrid">'
+    +wIn('w-lab-'+id,L('الاسم المختصر','Short label'),w.label||'','text','maxlength="24"')
+    +wIn('w-phone-'+id,L('رقم المحفظة','Wallet number'),w.phone||'','tel','dir="ltr" class="mnum" maxlength="15"')
+    +wIn('w-dlim-'+id,L('الحد اليومي','Daily limit'),wDLim(w),'number')
+    +wIn('w-lim-'+id,L('الحد الشهري','Monthly limit'),(+w.limit||0),'number')
+    +wIn('w-bal-'+id,L('الرصيد الحالي','Current balance'),Math.round(s.bal*100)/100,'number')
+    +wIn('w-dused-'+id,L('المستخدم اليوم','Used today'),(w.used0day===dkey(new Date())?(+w.used0d||0):0),'number')
+    +wIn('w-used-'+id,L('المستخدم الشهر ده','Used this month'),(w.used0m===mkey()?(+w.used0||0):0),'number')
+    +wIn('w-low-'+id,L('نبهني لو الرصيد أقل من','Warn when balance is below'),(+w.low||0),'number')
+    +'</div>';
+  h+='<div class="wf"><label>'+L('الحد بيحسب','Limit counts')+'</label><div class="seg2" id="w-only-'+id+'">'
+    +'<button type="button" class="'+((WONLY_TMP[id]||w.only)!=='transfer'?'on':'')+'" onclick="wlimOnly(\'both\')">'+L('تحويل + استلام','Transfer + receipt')+'</button>'
+    +'<button type="button" class="'+((WONLY_TMP[id]||w.only)==='transfer'?'on':'')+'" onclick="wlimOnly(\'transfer\')">'+L('تحويل فقط','Transfer only')+'</button></div></div>';
+  h+='<div class="limacts"><button class="mbtn p" onclick="wlimSave()">'+ic('check')+L('حفظ','Save')+'</button>'
+    +'<button class="mbtn" onclick="wlimEdit()">'+L('إلغاء','Cancel')+'</button>'
+    +'<button class="mbtn d" onclick="wlimDelete()" aria-label="'+L('حذف','Delete')+'">'+ic('trash')+'</button></div>';
+  h+='</div>';
+  return h;
+}
+function wlimMenuHTML(w){
+  var h='<div class="limmenu">';
+  h+='<div class="limmenu-row"><span class="mlab">'+L('الحد بيحسب','Limit counts')+'</span><div class="seg2" id="wlim-only">'
+    +'<button type="button" class="'+((WONLY_TMP[w.id]||w.only)!=='transfer'?'on':'')+'" onclick="wlimOnly(\'both\')">'+L('تحويل + استلام','Both')+'</button>'
+    +'<button type="button" class="'+((WONLY_TMP[w.id]||w.only)==='transfer'?'on':'')+'" onclick="wlimOnly(\'transfer\')">'+L('تحويل فقط','Transfers')+'</button></div></div>';
+  h+='<button class="limmenu-b" onclick="wlimReset(\'day\')">'+ic('undo')+L('تصفير المستخدم اليوم','Reset used today')+'</button>';
+  h+='<button class="limmenu-b" onclick="wlimReset(\'month\')">'+ic('undo')+L('تصفير المستخدم الشهر ده','Reset used this month')+'</button>';
+  h+='<button class="limmenu-b d" onclick="wlimDelete()">'+ic('trash')+L('حذف المحفظة','Delete wallet')+'</button>';
+  h+='<button class="limmenu-b" onclick="wlimMenu()">'+L('إغلاق','Close')+'</button>';
+  h+='</div>';
+  return h;
+}
+function renderWLim(){
+  var box=document.getElementById('wlim-body');if(!box)return;
+  var w=wFind(WLIM_ID);
+  if(!w){box.innerHTML='';return}
+  var s=wStats(w), cu=cur();
+  var h='<div class="glass panel wlimpanel">';
+  h+='<div class="wlim-bar">'
+    +'<button class="wlim-ib" onclick="wlimClose()" aria-label="'+L('رجوع','Back')+'">'+ic(LANG==='ar'?'chevR':'chevL')+'</button>'
+    +'<div class="wlim-ttl"><b>'+L('حدود المحفظة','Wallet Limits')+'</b><small>'+esc(wName(w))+'</small></div>'
+    +'<div class="wlim-tools">'
+      +'<button class="wlim-ib" onclick="wlimEdit()" aria-label="'+L('تعديل','Edit')+'">'+ic('edit')+'</button>'
+      +'<button class="wlim-ib" onclick="wlimMenu()" aria-label="'+L('خيارات','Options')+'">'+ic('dots')+'</button>'
+    +'</div></div>';
+  h+='<div class="wlim-sec">'+L('حدود محفظتك','Your wallet limits')+'</div>';
+  h+='<div class="limcards">'
+    +wlimCard('day',L('الحد اليومي','Daily Spending Limit'),s.dused,s.dlim,s.drem)
+    +wlimCard('month',L('الحد الشهري','Monthly Spending Limit'),s.used,s.lim,s.rem)
+    +'</div>';
+  if(WLIM_EDIT)h+=wlimEditHTML(w,s);
+  if(WLIM_MENU)h+=wlimMenuHTML(w);
+  h+='</div>';
+  box.innerHTML=h;
+}
+
+/* ===== limit alerts / prayer notifications / offline queue ===== */
+function uuid(){try{if(crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}
+  var b=new Uint8Array(16);try{crypto.getRandomValues(b)}catch(e){for(var i=0;i<16;i++)b[i]=Math.floor(Math.random()*256)}
+  b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;var h='';for(var j=0;j<16;j++)h+=('0'+b[j].toString(16)).slice(-2);
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)}
+
+/* ---------- quiet prefs save (no re-render) ---------- */
+function savePrefsQuiet(){try{localStorage.setItem('opa-prefs',JSON.stringify(PREFS))}catch(e){}try{saveSetting('prefs',PREFS)}catch(e){}}
+
+/* ---------- 1. limit alerts ---------- */
+var LIM_TH=[50,25,10,0];   /* percent of the limit still left */
+function limStore(){if(!PREFS.limA||typeof PREFS.limA!=='object')PREFS.limA={};return PREFS.limA}
+function limCheck(wid){
+  var w=wFind(wid);if(!w)return;
+  var s=wStats(w),st=limStore(),now=new Date(),day=dkey(now),mon=mkey(now),fired=[];
+  function run(scope,per,lim,rem,label){
+    if(!(lim>0))return;
+    var p=Math.round(Math.max(0,rem)/lim*100),hit=null;
+    LIM_TH.forEach(function(t){if(p<=t)hit=t});
+    if(hit===null)return;
+    var key=wid+'|'+scope+'|'+per+'|'+hit;
+    if(st[key])return;
+    LIM_TH.forEach(function(t){if(t>=hit)st[key.replace('|'+hit,'|'+t)]=now.getTime()});
+    /* drop keys from older periods so the object cannot grow */
+    Object.keys(st).forEach(function(k){if(now.getTime()-st[k]>40*864e5)delete st[k]});
+    savePrefsQuiet();
+    fired.push({t:hit,scope:scope,label:label,p:p,rem:Math.max(0,rem),lim:lim});
+  }
+  run('day',day,s.dlim,s.drem,L('حد اليوم','daily limit'));
+  run('month',mon,s.lim,s.rem,L('الحد الشهري','monthly limit'));
+  fired.forEach(function(f){
+    var msg=f.t<=0
+      ?L('خلص '+f.label+' على '+wName(w),'You have reached the '+f.label+' on '+wName(w))
+      :L('فاضل '+f.p+'% من '+f.label+' على '+wName(w)+' — '+fmt(f.rem)+' '+cur(),'Only '+f.p+'% of the '+f.label+' left on '+wName(w)+' — '+fmt(f.rem)+' '+cur());
+    sysNotify(L('حد المحفظة','Wallet limit'),msg,'lim-'+wid+'-'+f.t);
+  });
+}
+function wStateChip(rp){
+  if(rp<=0)return {cls:'out',t:L('خلص الحد','Limit reached')};
+  if(rp<10)return {cls:'hot',t:L('فاضل أقل من ١٠٪','Under 10% left')};
+  if(rp<30)return {cls:'hot',t:L('قرب من الحد','Close to the limit')};
+  if(rp<60)return {cls:'warn',t:L('نص الحد','Half way')};
+  return null;
+}
+
+/* ---------- 2. notifications (prayer + limit + upload) ---------- */
+function notifSupported(){return typeof Notification!=='undefined'}
+function notifPerm(){try{return Notification.permission}catch(e){return 'denied'}}
+var PN_T=null;
+function pnotif(title,body){
+  var el=document.getElementById('pnotif');
+  if(!el){el=document.createElement('div');el.id='pnotif';document.body.appendChild(el)}
+  el.innerHTML='<span class="pn-i">'+ic('bolt')+'</span><div><b>'+esc(title)+'</b><span>'+esc(body)+'</span></div>';
+  el.classList.add('on');
+  el.onclick=function(){el.classList.remove('on')};
+  clearTimeout(PN_T);PN_T=setTimeout(function(){el.classList.remove('on')},7000);
+}
+function sysNotify(title,body,tag){
+  try{
+    if(notifSupported()&&Notification.permission==='granted'){
+      if(navigator.serviceWorker&&navigator.serviceWorker.ready&&navigator.serviceWorker.controller){
+        navigator.serviceWorker.ready.then(function(reg){
+          try{reg.showNotification(title,{body:body,tag:tag,icon:'favicon-192.png',badge:'favicon-192.png'})}
+          catch(e){try{new Notification(title,{body:body,tag:tag})}catch(_){pnotif(title,body)}}
+        }).catch(function(){pnotif(title,body)});
+        return;
+      }
+      try{new Notification(title,{body:body,tag:tag});return}catch(e){}
+    }
+  }catch(e){}
+  pnotif(title,body);
+}
+function askPrayerNotif(){
+  if(!notifSupported()){toast(L('المتصفح ده مش بيدعم الإشعارات','This browser does not support notifications'),true,true);return}
+  if(Notification.permission==='granted'){setPref('prayerNotif',true);renderSettings();toast(L('إشعارات الصلاة شغالة','Prayer notifications are on'));return}
+  if(Notification.permission==='denied'){toast(L('الإشعارات متقفلة من إعدادات المتصفح — افتحها من هناك','Notifications are blocked in the browser settings'),true,true);return}
+  Notification.requestPermission().then(function(p){
+    if(p==='granted'){setPref('prayerNotif',true);toast(L('تمام، هينبهك مع كل صلاة','Done — a notification at every prayer'))}
+    else{setPref('prayerNotif',false);toast(L('مفيش إشعارات، زي ما تحب','No notifications, as you prefer'))}
+    renderSettings();
+  });
+}
+function testNotif(){
+  sysNotify(L('إشعار تجربة','Test notification'),L('كده الإشعارات شغالة على الجهاز ده','Notifications work on this device'),'test-'+Date.now());
+  toast(L('بعتناه — لو مش ظاهر يبقى الإشعارات مقفولة من النظام','Sent — if nothing shows, notifications are off in the system'),false,true);
+}
+function prayerCheck(){
+  if(!PRAYERS||!PRAYERS.length)return;
+  if(PREFS.prayerNotif!==true)return;
+  var now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),today=dkey(now);
+  if(!PREFS.prayerSent||typeof PREFS.prayerSent!=='object')PREFS.prayerSent={};
+  var changed=false;
+  PRAYERS.forEach(function(p){
+    if(!p[2]||p[2]!==hm)return;
+    var k=today+'|'+p[1];if(PREFS.prayerSent[k])return;
+    PREFS.prayerSent[k]=Date.now();changed=true;
+    sysNotify(L('وقت صلاة '+p[0],p[1]+' time'),L('صلاة '+p[0]+' — '+p[2],p[1]+' — '+p[2]),'prayer-'+k);
+  });
+  Object.keys(PREFS.prayerSent).forEach(function(k){if(Date.now()-PREFS.prayerSent[k]>7*864e5)delete PREFS.prayerSent[k]});
+  if(changed)savePrefsQuiet();
+}
+setInterval(prayerCheck,30000);
+
+/* ---------- 3. offline queue ---------- */
+var QUEUE=[],FLUSHING=false;
+function qLoad(){try{QUEUE=JSON.parse(localStorage.getItem('opa-queue')||'[]')}catch(e){QUEUE=[]}if(!Array.isArray(QUEUE))QUEUE=[]}
+function qSave(){try{localStorage.setItem('opa-queue',JSON.stringify(QUEUE))}catch(e){}}
+function qFind(id){for(var i=0;i<QUEUE.length;i++)if(QUEUE[i].id===id)return QUEUE[i];return null}
+function qDrop(id){QUEUE=QUEUE.filter(function(x){return x.id!==id});qSave();ENTRIES=ENTRIES.filter(function(x){return x.id!==id});renderAll();renderWalletPick();return Promise.resolve()}
+function queuePending(p,wid){
+  DUP_BYPASS=false;
+  var id=uuid(),row={id:id,type:p.type,amount:p.amount,commission:p.commission,note:p.note,branch:p.branch,status:'active',
+    created_at:p.created_at||new Date().toISOString(),pending:true};
+  QUEUE.push({id:id,row:row,w:(wid&&wid!=='none')?wid:null,t:Date.now()});qSave();
+  ENTRIES=[row].concat(ENTRIES.filter(function(x){return x.id!==id}));
+  if(wid&&wid!=='none')WMAP[id]=wid;
+  var a=document.getElementById('f-amount'),c=document.getElementById('f-comm'),n=document.getElementById('f-note');
+  if(a)a.value='';if(c)c.value='';if(n)n.value='';
+  renderAll();renderWalletPick();
+  toast(L('اتسجلت في الانتظار — هتترفع أول ما النت يرجع','Saved and waiting — it uploads when the connection is back'),false,true);
+  undoToast(L('في الانتظار','Waiting'),function(){return qDrop(id)},8000);
+}
+async function flushQueue(){
+  if(FLUSHING||!QUEUE.length||!navigator.onLine)return;
+  FLUSHING=true;var done=0,failed=0,stillOffline=false;
+  for(var i=0;i<QUEUE.length;i++){
+    var it=QUEUE[i];if(!it)continue;
+    var p=Object.assign({},it.row);delete p.pending;delete p.failed;delete p.err;
+    var r;
+    try{r=await sb.from('entries').insert(p).select()}catch(e){r={error:{message:(e&&e.message)||'network',network:true}}}
+    if(r.error&&/device/i.test(r.error.message||'')){delete p.device;try{r=await sb.from('entries').insert(p).select()}catch(e){r={error:{message:'network',network:true}}}}
+    if(!r.error){
+      done++;QUEUE=QUEUE.filter(function(x){return x.id!==it.id});qSave();
+      var row=r.data&&r.data[0];
+      if(row){ENTRIES=ENTRIES.map(function(x){return x.id===it.id?row:x});if(it.w)WMAP[row.id]=it.w;delete WMAP[it.id]}
+      continue;
+    }
+    var msg=(r.error.message||'')+'';
+    if(/duplicate|23505|conflict|already exists/i.test(msg)){
+      /* the server already has it: drop the local copy, never save twice */
+      done++;QUEUE=QUEUE.filter(function(x){return x.id!==it.id});qSave();
+      ENTRIES=ENTRIES.map(function(x){return x.id===it.id?Object.assign({},x,{pending:false,failed:false}):x});
+      continue;
+    }
+    if(r.error.network||!navigator.onLine){stillOffline=true;break}
+    failed++;it.failed=true;it.err=msg;qSave();
+    ENTRIES=ENTRIES.map(function(x){return x.id===it.id?Object.assign({},x,{pending:true,failed:true,err:msg}):x});
+  }
+  FLUSHING=false;
+  if(done){
+    try{undoHide()}catch(e){}
+    markOwn();renderAll();renderWalletPick();
+    if(VIEW==='wallets')renderWallets(true);
+    toast(L('اترفعت '+done+' عملية','Uploaded '+done),false);
+    sysNotify(L('الدفتر','Ledger'),L('اترفعت '+done+' عملية كانت في الانتظار','Uploaded '+done+' waiting entr'+(done>1?'ies':'y')),'up-'+Date.now());
+  }
+  if(failed){renderAll();toast(L('في '+failed+' عملية اترفضت — اضغط عليها عشان تعالجها',failed+' entry was rejected — tap it to fix'),true,true)}
+  if(stillOffline)return;
+}
+function pendingMerge(){
+  if(!QUEUE.length)return;
+  QUEUE.forEach(function(it){
+    if(ENTRIES.some(function(x){return x.id===it.id}))return;
+    var row=Object.assign({},it.row,{pending:true,failed:!!it.failed,err:it.err});
+    ENTRIES.push(row);if(it.w)WMAP[it.id]=it.w;
+  });
+}
+async function retryOne(id){var it=qFind(id);if(!it)return;it.failed=false;qSave();await flushQueue();renderAll()}
+window.addEventListener('online',function(){toast(L('النت رجع','Back online'));setTimeout(flushQueue,300)});
+window.addEventListener('offline',function(){toast(L('مفيش نت — العمليات هتتحفظ وتترفع لما يرجع','No connection — entries are kept and uploaded later'),false,true)});
+setInterval(function(){if(QUEUE.length&&navigator.onLine)flushQueue()},20000);
+qLoad();
+
 /* ---------- debts ---------- */
 function dRem(d){return Math.max(0,(+d.amount||0)-(+d.paid||0))}
 function renderDebts(){
@@ -3884,7 +4187,7 @@ async function undoCancel(id){
 /* ---------- more sheet + bottom bar ---------- */
 var BAR=[['daily','daily','اليومية','Daily'],['wallets','wallet','المحافظ','Wallets'],['debts','receipt','الديون','Debts'],['reports','chart','التقارير','Reports'],['devices','box','الأجهزة','Devices'],['maint','tools','الصيانة','Maintenance'],['more','dots','المزيد','More']];
 var MORE_V=['ana','search','cash'];
-function barKey(v){return MORE_V.indexOf(v)>=0?'more':v}
+function barKey(v){return v==='wlim'?'wallets':(MORE_V.indexOf(v)>=0?'more':v)}
 function openMore(){
   var items=[['search','search','بحث','Search'],['ana','chart','الرسوم والمقارنة','Charts'],['cash','drawer','الصندوق','Cash'],['set','sliders','الإعدادات','Settings']];
   var sh=document.getElementById('moresheet');
@@ -5058,5 +5361,204 @@ function mtOpenTicket(btn){
 })();
 
 </script>
+
+<style id="ruler">
+/* ==========================================================================
+   ONE RULER: one spacing scale, one type scale, one font stack, one alignment
+   ========================================================================== */
+:root{
+  --ff:"Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ffn:"Sora","Cairo",system-ui,sans-serif;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s7:32px;
+  --t1:11px;--t2:12px;--t3:13px;--t4:14px;--t5:16px;--t6:18px;--t7:22px;--t8:26px;
+  /* roles: one value each, used by every screen */
+  --t-th:10.5px;   /* table header */
+  --t-lab:11px;    /* muted labels, meta lines */
+  --t-sub:12px;    /* secondary text, chips */
+  --t-body:13.5px; /* row titles, table cells */
+  --t-num:16px;    /* numbers in tables and rows */
+  --t-h:13px;      /* panel titles */
+  --row:52px;--hrow:28px;--cellx:8px;
+  --pad:16px;--gap:12px;
+  /* limit bar: four levels of what is LEFT. every theme overrides these below */
+  --lim-ok:#16a34a;--lim-warn:#d97706;--lim-hot:#ea580c;--lim-out:#dc2626;
+}
+html.compact{--pad:12px;--gap:10px}
+html.dark{--lim-ok:#34d399;--lim-warn:#fbbf24;--lim-hot:#fb923c;--lim-out:#f87171}
+/* per-theme limit colours: no clash with the look he picked */
+html.lk-aurora{--lim-ok:#22d3ee;--lim-warn:#a78bfa;--lim-hot:#f0abfc;--lim-out:#fb7185}
+html.lk-gold.dark{--lim-ok:#e7c06a;--lim-warn:#f5b942;--lim-hot:#e08b1f;--lim-out:#ef4444}
+html.lk-gold:not(.dark){--lim-ok:#a16207;--lim-warn:#ca8a04;--lim-hot:#c2410c;--lim-out:#b91c1c}
+html.lk-clean{--lim-ok:#22c55e;--lim-warn:#f59e0b;--lim-hot:#f97316;--lim-out:#ef4444}
+html.lk-clean.dark{--lim-ok:#4ade80;--lim-warn:#fbbf24;--lim-hot:#fb923c;--lim-out:#f87171}
+html.lk-soft.dark{--lim-ok:#7dd3fc;--lim-warn:#fbbf24;--lim-hot:#fb923c;--lim-out:#f87171}
+html.lk-soft:not(.dark){--lim-ok:#4f7cf0;--lim-warn:#d97706;--lim-hot:#ea580c;--lim-out:#dc2626}
+html.lk-bold{--lim-ok:#ffd60a;--lim-warn:#ffb800;--lim-hot:#ff9f0a;--lim-out:#ff453a}
+html.lk-paper.dark{--lim-ok:#e0b866;--lim-warn:#c99b3f;--lim-hot:#c2703a;--lim-out:#b4453c}
+html.lk-paper:not(.dark){--lim-ok:#4d7c0f;--lim-warn:#a16207;--lim-hot:#b45309;--lim-out:#b91c1c}
+html.lk-ios{--lim-ok:#34c759;--lim-warn:#ffcc00;--lim-hot:#ff9f0a;--lim-out:#ff3b30}
+html.lk-supa{--lim-ok:#3ecf8e;--lim-warn:#f5b942;--lim-hot:#fb923c;--lim-out:#f2788c}
+html.lk-fin{--lim-ok:#0f8f6a;--lim-warn:#d97706;--lim-hot:#ea580c;--lim-out:#dc2626}
+html.dark.lk-fin{--lim-ok:#3ddc97;--lim-warn:#fbbf24;--lim-hot:#fb923c;--lim-out:#f87171}
+html.lk-pro{--lim-ok:#22c55e;--lim-warn:#f59e0b;--lim-hot:#f97316;--lim-out:#ef4444}
+html.dark.lk-pro{--lim-ok:#4ade80;--lim-warn:#fbbf24;--lim-hot:#fb923c;--lim-out:#f87171}
+html.lk-strip{--lim-ok:#d8ff4a;--lim-warn:#f5b942;--lim-hot:#ff9a3c;--lim-out:#ff6a55}
+
+/* ---- one font stack, fixed weights, tabular numbers ---- */
+body,button,input,select,textarea,label,td,th,.mbtn,.ib,.chip,.pill,.mi{font-family:var(--ff)}
+.num,.mnum,.kpi b,.wsum .v,.wacc .rem b,.lamt,.limrem b,.limpct,.dvn,.dv-num{font-family:var(--ffn);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
+/* ---- one type scale: every role has one size on every screen ---- */
+h2,.ph h2{font-size:var(--t-h);font-weight:800;letter-spacing:.4px}
+.sub,.mlab,.wsum .l,.wsum .v small,.ph h2 small,.limedit .wf label{font-size:var(--t-lab);font-weight:700}
+.mchip,.mbtn,.btn,.chip,.pill,.wlim-ib,.limmenu-b{font-size:var(--t-sub)}
+.mrow b,.wacc .nm b,.cat b,.limedit-hd b{font-size:var(--t-body);font-weight:700}
+.mrow small,.wacc .nm small,.cat small,.cat .nm{font-size:var(--t-lab)}
+.mrow .mnum,.wacc .rem b,.wtab .v,.wsum .v{font-size:var(--t-num);font-weight:700}
+.wtab .rl{font-size:var(--t-sub);font-weight:700}
+.kpi b{font-size:var(--t6)}
+.dv-tbl th{font-size:var(--t-th)}
+.dv-tbl td{font-size:var(--t-body)}
+
+/* ---- KPI cells: label centred over its own number ---- */
+html body .kpis .kpi{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;text-align:center!important}
+html body .kpis .kpi>span{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;width:100%!important;position:relative!important}
+html body .kpis .kpi>span>.ii{position:absolute!important;inset-inline-start:0!important;top:50%!important;transform:translateY(-50%)!important;opacity:.5!important}
+html body .kpis .kpi>b{display:block!important;width:100%!important;text-align:center!important}
+/* ---- one side padding, one card padding ---- */
+.in{padding-inline:var(--s4)}
+.glass.panel{padding:var(--pad)}
+
+/* ---- one row rhythm ---- */
+.mrow{min-height:56px;padding:var(--s3) 0;gap:var(--s3)}
+.wacc{padding:var(--s3) 0;gap:var(--s3)}
+.witem{border-bottom:1px solid var(--line)}
+.wsum{padding:var(--s4)}
+
+/* ---- wallet rows: one grid, one height, no wrapping ---- */
+.wacc{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:var(--s3);min-height:64px;padding:var(--s3) 0}
+.wacc .nm{min-width:0}
+.wacc .nm small{display:flex;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;gap:6px;align-items:center}
+.wacc .nm small>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wacc .nm small .mnum,.wacc .nm small .d{flex:none}
+.wacc .rem{min-width:88px;text-align:end}
+.wacc .wchev{flex:none}
+.mbar.lv-ok i{background:var(--lim-ok)}
+.mbar.lv-warn i{background:var(--lim-warn)}
+.mbar.lv-hot i{background:var(--lim-hot)}
+.mbar.lv-out i{background:var(--lim-out)}
+
+/* ---- tables: one ruler, numbers centred under their header ---- */
+table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:var(--t-body)}
+th{height:var(--hrow);padding:0 var(--cellx);text-align:center;vertical-align:middle;font-weight:700;color:var(--mut);font-size:var(--t-th);letter-spacing:.4px;white-space:nowrap}
+td{height:var(--row);padding:0 var(--cellx);text-align:center;vertical-align:middle;font-weight:600;font-size:var(--t-body)}
+td.num{text-align:center;white-space:nowrap;font-size:var(--t-num);font-weight:700;letter-spacing:-.3px}
+td .tcell{gap:var(--s2);min-width:0}
+/* one row height everywhere: no table keeps its own */
+#q-body td,#canc-body td,#cash-hist td,#today-body td,#pr-body td{height:var(--row)!important}
+td .tcell .ico{width:24px;height:24px;border-radius:8px}
+td .tcell{align-items:center}
+td .tcell .ico svg{width:14px;height:14px}
+td .tcell>div>span{line-height:1.25}
+td .tcell small{line-height:1.25;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+td .tcell>div{min-width:0;overflow:hidden}
+td .tcell>div>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.cat{min-width:0}
+.cat b{display:inline-flex!important;align-items:baseline;gap:3px;white-space:nowrap!important;max-width:100%;overflow:hidden}
+.cat b span{flex:none!important;font-size:10.5px!important;font-weight:700!important;opacity:.7}
+/* equal column widths: same first-column share on every screen of the same shape */
+table:has(#today-body) th:first-child,table:has(#canc-body) th:first-child{width:46%}
+table:has(#pr-body) th:first-child,table:has(#q-body) th:first-child,table:has(#cash-hist) th:first-child{width:38%}
+table:has(#cmp-body) th:first-child{width:28%}
+/* the device + maintenance tables keep their own colgroups: same rhythm, no clipping */
+table.dv-tbl th{height:var(--hrow);padding:0 6px;font-size:var(--t-th);font-weight:700}
+table.dv-tbl td{height:var(--row);padding:0 6px;font-size:var(--t-body);font-weight:600;text-align:center}
+table.dv-tbl td:first-child{text-align:start}
+table.dv-tbl th:first-child{width:auto}
+
+/* ---- the strip header belongs to the daily screen ---- */
+html:not(.v-daily) #pvRail{display:none!important}
+
+/* ==========================================================================
+   WALLET LIMITS screen (from his screenshot)
+   ========================================================================== */
+#wlim-body{display:block}
+.wlimpanel{padding:0!important;overflow:hidden}
+.wlim-bar{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);border-bottom:1px solid var(--line)}
+.wlim-ib{width:38px;height:38px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;background:var(--field);border:1px solid var(--line);color:var(--tx);cursor:pointer;flex:none;padding:0}
+.wlim-ib:active{transform:scale(.94)}
+.wlim-ib svg.i{width:18px;height:18px}
+.wlim-ttl{flex:1;min-width:0;text-align:center;line-height:1.25}
+.wlim-ttl b{display:block;font-size:var(--t5);font-weight:800}
+.wlim-ttl small{display:block;font-size:var(--t1);font-weight:700;color:var(--mut);margin-top:2px}
+.wlim-tools{display:flex;gap:var(--s2);flex:none}
+.wlim-sec{padding:var(--s4) var(--s4) var(--s2);font-size:var(--t5);font-weight:800}
+.limcards{display:grid;gap:var(--s3);padding:0 var(--s4) var(--s4)}
+.limcard{border:1px solid var(--line);border-radius:16px;padding:var(--s5) var(--s5) var(--s4);background:var(--field)}
+.limtop{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3)}
+.lname{font-size:var(--t5);font-weight:700;color:var(--tx);min-width:0}
+.lamt{font-size:var(--t7);font-weight:700;color:var(--tx);white-space:nowrap;letter-spacing:.2px}
+.lamt small{font-size:var(--t1);font-weight:700;color:var(--mut)}
+.limrem{margin-top:var(--s6);font-size:var(--t3);font-weight:700;color:var(--mut);display:flex;align-items:baseline;gap:6px}
+.limrem b{font-size:var(--t3);color:var(--tx)}
+.limpct{margin-inline-start:auto}
+.limbar{margin-top:var(--s2);height:10px;border-radius:99px;background:color-mix(in srgb,var(--tx) 10%,transparent);overflow:hidden}
+.limbar i{display:block;height:100%;border-radius:99px;transition:width .45s cubic-bezier(.2,.9,.25,1)}
+.limcard.lv-ok .limbar i{background:var(--lim-ok)}
+.limcard.lv-warn .limbar i{background:var(--lim-warn)}
+.limcard.lv-hot .limbar i{background:var(--lim-hot)}
+.limcard.lv-out .limbar i{background:var(--lim-out)}
+.limcard.lv-warn .limpct{color:var(--lim-warn)}
+.limcard.lv-hot .limpct{color:var(--lim-hot)}
+.limcard.lv-out .limpct{color:var(--lim-out)}
+.limcard.lv-out .lamt{color:var(--lim-out)}
+.limedit,.limmenu{border-top:1px solid var(--line);padding:var(--s4)}
+.limedit-hd{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s3)}
+.limedit-hd b{font-size:var(--t4);font-weight:800}
+.limacts{display:flex;gap:var(--s2);margin-top:var(--s3)}
+.limacts .mbtn{flex:1;height:44px}
+.limmenu-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding-bottom:var(--s2)}
+.limmenu-b{display:flex;align-items:center;gap:var(--s2);width:100%;height:46px;padding:0 var(--s3);background:transparent;border:0;border-top:1px solid var(--line);color:var(--tx);font-weight:700;cursor:pointer;text-align:start;font-family:var(--ff)}
+.limmenu-b.d{color:var(--ex)}
+.limmenu-b svg.i{width:16px;height:16px;opacity:.85}
+@media(min-width:1000px){
+  .limcards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wlim-sec{padding-top:var(--s5)}
+}
+</style>
+
+<style id="ruler-light">
+/* light mode of the strip look: the panels below the fold were left dark */
+html.lk-strip.lk-light{--tx:#14140f!important;--mut:#6b6b60!important;--line:#e8e8de!important;--field:#f7f7f2!important;--g:#fff!important;--g2:#fff!important;--gb:#e4e4da!important}
+html.lk-strip.lk-light .glass,html.lk-strip.lk-light .panel,html.lk-strip.lk-light .wsum,html.lk-strip.lk-light .limcard,html.lk-strip.lk-light .wlimpanel{background:#fff!important;border-color:#e4e4da!important}
+html.lk-strip.lk-light .wsum .v,html.lk-strip.lk-light .wacc .rem b,html.lk-strip.lk-light .lamt,html.lk-strip.lk-light .limrem b,html.lk-strip.lk-light .wacc .nm b,html.lk-strip.lk-light .mrow b{color:#14140f!important}
+html.lk-strip.lk-light .wsum .v small,html.lk-strip.lk-light .limrem,html.lk-strip.lk-light .limpct,html.lk-strip.lk-light .wacc .nm small,html.lk-strip.lk-light .mrow small{color:#6b6b60!important}
+html.lk-strip.lk-light .mbar{background:#e8e8de!important}
+html.lk-strip.lk-light .wlim-ib,html.lk-strip.lk-light .mchip{background:#f7f7f2!important;border-color:#dcdcd2!important;color:#14140f!important}
+html.lk-strip.lk-light .wlim-bar,html.lk-strip.lk-light .limmenu-b,html.lk-strip.lk-light .limedit,html.lk-strip.lk-light .waddrow,html.lk-strip.lk-light .mrow,html.lk-strip.lk-light .witem{border-color:#e8e8de!important}
+html.lk-strip.lk-light .limbar{background:#e8e8de!important}
+</style>
+<style id="feat-css">
+/* offline + alert states */
+.mchip.pnd,.mchip.bad{font-size:10px;font-weight:800;padding:1px 7px;height:18px;line-height:16px;flex:none}
+.mchip.pnd{color:var(--lim-warn);border-color:color-mix(in srgb,var(--lim-warn) 45%,transparent);background:color-mix(in srgb,var(--lim-warn) 12%,transparent)}
+.mchip.bad{color:var(--lim-out);border-color:color-mix(in srgb,var(--lim-out) 45%,transparent);background:color-mix(in srgb,var(--lim-out) 12%,transparent)}
+tr.pend td{background:color-mix(in srgb,var(--lim-warn) 7%,transparent)}
+tr.pend.fail td{background:color-mix(in srgb,var(--lim-out) 8%,transparent)}
+.wst{font-size:10px;font-weight:800;padding:1px 7px;border-radius:99px;border:1px solid var(--line);flex:none;line-height:16px}
+.wst.lv-warn{color:var(--lim-warn);border-color:color-mix(in srgb,var(--lim-warn) 45%,transparent)}
+.wst.lv-hot,.wst.lv-out{color:var(--lim-out);border-color:color-mix(in srgb,var(--lim-out) 45%,transparent)}
+#pnotif{position:fixed;left:50%;top:70px;z-index:400;display:flex;gap:10px;align-items:flex-start;max-width:min(92vw,420px);
+  padding:12px 14px;border-radius:14px;background:#101012;color:#f4f4f0;border:1px solid #2b2b33;
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.8);transform:translate(-50%,-160%);transition:transform .32s cubic-bezier(.2,.9,.25,1);font-family:var(--ff)}
+#pnotif.on{transform:translate(-50%,0)}
+#pnotif .pn-i{color:#d8ff4a;flex:none;display:inline-flex;margin-top:2px}
+#pnotif b{display:block;font-size:13px;font-weight:800;margin-bottom:2px}
+#pnotif span{font-size:12px;color:#b9b9b3;line-height:1.5}
+html.lk-light #pnotif{background:#fff;color:#14140f;border-color:#e4e4da}
+html.lk-light #pnotif span{color:#6b6b60}
+html.lk-light #pnotif .pn-i{color:#5d8200}
+.srow .nm small.mlab{display:block;margin-top:2px}
+</style>
 </body>
 </html>
