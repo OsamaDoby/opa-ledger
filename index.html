@@ -960,13 +960,13 @@ html:not(.dark) #mfail{background:#ffffff}
      this block pins on .nav>.in, so the two can never drift apart: the rail's top edge is
      always header + gap, and the rail can never grow up into the header strip. */
   #bnav{position:fixed!important;inset:auto!important;
-    /* centred in the room below the header: top edge = centre of that room minus half the
-       rail, and max-height keeps that edge under the header on short screens */
-    top:calc(50% + var(--headH) / 2)!important;bottom:auto!important;
+    /* centred in the room below the header with auto block margins, never a transform:
+       a transform on the bar would detach its backdrop-filter (the glass would vanish) */
+    top:calc(var(--headH) + var(--railgap))!important;bottom:var(--railgap)!important;
     max-height:calc(100vh - var(--headH) - var(--railgap) * 2)!important;
     left:auto!important;right:14px!important;
-    margin:0!important;transform:translateY(-50%)!important;
-    width:var(--rail)!important;height:auto!important;min-height:0!important;
+    margin:0!important;margin-block:auto!important;transform:none!important;
+    width:var(--rail)!important;height:fit-content!important;min-height:0!important;
     flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
     gap:4px!important;padding:14px 8px!important;border-radius:24px!important;
     overflow-y:auto!important;overflow-x:hidden!important}
@@ -1254,6 +1254,42 @@ html.lk-strip #blocks>[data-blk="month"]{order:4}
 html.lk-strip #blocks>[data-blk="profits"]{order:5}
 @media(max-width:999px){
   html.lk-strip #blocks:not(.vhide){display:flex!important;flex-direction:column!important;gap:10px!important}
+}
+
+/* ============ iOS-style glass tab bar ============ */
+/* The bar is its own material: a fixed alpha (not the glass slider's), a real blur and a
+   saturate boost, so the content scrolling underneath reads as frosted glass in both modes.
+   No transform anywhere on the bar: a transform on a position:fixed element detaches its
+   backdrop-filter, and the glass disappears. */
+html:not(.lk-strip):not(.lk-soft):not(.lk-bold):not(.lk-paper):not(.lk-ios):not(.lk-supa):not(.lk-fin):not(.lk-pro) #bnav{
+  background:rgba(18,20,28,.72)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(180%)!important;
+  backdrop-filter:blur(26px) saturate(180%)!important;
+  border:1px solid rgba(255,255,255,.12)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 40px -18px rgba(0,0,0,.55)!important;
+  transform:none!important}
+html:not(.lk-strip):not(.lk-soft):not(.lk-bold):not(.lk-paper):not(.lk-ios):not(.lk-supa):not(.lk-fin):not(.lk-pro).lk-light #bnav{
+  background:rgba(255,255,255,.72)!important;
+  border-color:rgba(255,255,255,.75)!important;
+  box-shadow:inset 0 1px 0 #fff,0 16px 34px -18px rgba(30,45,90,.30)!important}
+/* the phone strip scrolls sideways: give both ends real room inside the capsule so the
+   first and last tab are never sliced by the rounded edge, and snap on a tab */
+@media(max-width:999px){
+  #bnav{scroll-padding-inline:26px!important;scroll-snap-type:x proximity}
+  #bnav::before,#bnav::after{content:"";flex:0 0 22px;pointer-events:none}
+  #bnav>button{scroll-snap-align:center}
+}
+@media(min-width:1000px){#bnav{scroll-padding-block:18px!important}}
+/* the moving lens sits inside the bar, so it does not need its own backdrop sampling */
+#bnav .lensf{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(255,255,255,.18)!important}
+html:not(.dark) #bnav .lensf{background:rgba(255,255,255,.66)!important}
+/* شريط «شريط»: نفس المادة، بس على شكل الشريط الممتد اللي بيمسك آخر الشاشة */
+@media(max-width:999px){
+  html.lk-strip #bnav{background:rgba(10,10,14,.74)!important;border:0!important;border-top:1px solid rgba(255,255,255,.12)!important;
+    border-radius:0!important;box-shadow:0 -12px 30px -20px rgba(0,0,0,.7)!important;
+    -webkit-backdrop-filter:blur(26px) saturate(180%)!important;backdrop-filter:blur(26px) saturate(180%)!important}
+  html.lk-strip.lk-light #bnav{background:rgba(255,255,255,.74)!important;border-top-color:rgba(0,0,0,.08)!important;
+    box-shadow:0 -12px 30px -22px rgba(30,45,90,.35)!important}
 }
 
 /* ============ إصلاحات دفعة المراجعة ============ */
