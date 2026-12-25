@@ -846,6 +846,22 @@ html.dark #utoast{background:rgba(24,30,48,.82)}
 #utoast .ut-bar{position:absolute;inset-inline:0;bottom:0;height:3px;background:var(--a);transform-origin:right;animation:utbar linear forwards}
 html[dir=ltr] #utoast .ut-bar{transform-origin:left}
 @keyframes utbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+/* فشل تحميل الشهر: شريط فوق، بعيد عن شريط التابات وخانة إضافة العملية، رسالة بعرضه كامل والزرار تحتها */
+#mfail{position:fixed;left:50%;top:calc(112px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-12px);width:min(calc(100% - 24px),460px);z-index:45;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px;border-radius:16px;background:var(--g);border:1px solid var(--gb);color:var(--tx);font-weight:800;font-size:13.5px;line-height:1.75;text-align:start;box-shadow:0 16px 36px -14px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+html.dark #mfail{background:#141a2a}
+html:not(.dark) #mfail{background:#ffffff}
+#mfail .mf-sub{font-weight:600;font-size:12.5px;color:var(--mut)}
+#mfail.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+#mfail .mf-msg{display:flex;align-items:flex-start;gap:9px;min-width:0}
+#mfail .mf-msg svg{width:18px;height:18px;flex:none;margin-top:4px;color:var(--ex)}
+#mfail .mf-msg span{flex:1 1 auto;min-width:0}
+#mfail .mf-b{align-self:flex-start;border:0;background:linear-gradient(120deg,var(--a),var(--a2));color:var(--on);border-radius:12px;height:38px;padding:0 16px;font:800 13px Cairo,sans-serif;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+#mfail .mf-b svg{width:16px;height:16px}
+@media(min-width:1000px){
+  #mfail{top:calc(64px + env(safe-area-inset-top));width:min(calc(100% - 24px),760px);flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:11px 16px;font-size:13.5px;line-height:1.6}
+  #mfail .mf-b{align-self:center;flex:none}
+  html.mf-open section>.in{padding-top:var(--mf-shift,60px)}
+}
 #moreov{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.28);display:none}
 #moresheet{position:fixed;z-index:56;left:50%;transform:translateX(-50%) translateY(16px);bottom:96px;width:min(calc(100% - 24px),460px);border-radius:26px;padding:8px 18px;opacity:0;pointer-events:none;transition:opacity .22s,transform .25s cubic-bezier(.2,.9,.25,1)}
 #moresheet.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
@@ -2282,7 +2298,13 @@ var LOC=null;try{LOC=JSON.parse(localStorage.getItem('opa-loc')||'null')}catch(e
 if(LOC&&LOC.ar){CITY={ar:LOC.ar,en:LOC.en||LOC.ar}}
 async function geoState(){try{if(navigator.permissions&&navigator.permissions.query)return (await navigator.permissions.query({name:'geolocation'})).state}catch(e){}return 'unknown'}
 function getPos(){return new Promise(function(res,rej){navigator.geolocation.getCurrentPosition(res,rej,{timeout:8000,maximumAge:3600000})})}
+var PR_DAY='',PR_LOADING=false;
 async function loadPrayers(){
+  if(PR_LOADING)return;
+  PR_LOADING=true;
+  try{await loadPrayersNow()}catch(e){}finally{PR_LOADING=false}
+}
+async function loadPrayersNow(){
   var lat=ESNA.lat, lon=ESNA.lon, cityAr=ESNA.ar, cityEn=ESNA.en, srcAuto=false;
   /* ask for location once: reuse the saved place; only read the GPS again when the browser already allows it (no new prompt) */
   var st=await geoState();
@@ -2311,8 +2333,10 @@ async function loadPrayers(){
     var j=await r.json();
     var tm=j.data.timings;
     PRAYERS=PR_NAMES.map(function(p){ var v=(tm[p[2]]||'').split(' ')[0]; return [p[0],p[1],v]; });
+    PR_DAY=dkey(new Date());
   }catch(e){
-    PRAYERS=[['الفجر','Fajr','04:58'],['الشروق','Sunrise','06:24'],['الظهر','Dhuhr','11:44'],['العصر','Asr','14:47'],['المغرب','Maghrib','17:03'],['العشاء','Isha','18:18']];
+    /* النت وقع: نفضل على المواقيت اللي عندنا بدل ما نستبدلها بأرقام ثابتة */
+    if(!PRAYERS||!PRAYERS.length)PRAYERS=[['الفجر','Fajr','04:58'],['الشروق','Sunrise','06:24'],['الظهر','Dhuhr','11:44'],['العصر','Asr','14:47'],['المغرب','Maghrib','17:03'],['العشاء','Isha','18:18']];
   }
   document.getElementById('pr-loc').textContent=LANG==='ar'?cityAr:cityEn;
   tick();
@@ -2444,6 +2468,7 @@ function typeChanged(){
 
 function renderAll(){
   var loc=LANG==='ar'?'ar-EG':'en-GB', cu=cur();
+  if(LOADED_MK&&LOADED_MK===mkey(viewMonth))LAST_GOOD={y:viewMonth.getFullYear(),m:viewMonth.getMonth(),day:new Date(dayDate)};
   document.getElementById('d-cur').textContent=dayDate.toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long'});
   var iso=dayDate.getFullYear()+'-'+String(dayDate.getMonth()+1).padStart(2,'0')+'-'+String(dayDate.getDate()).padStart(2,'0');
   document.getElementById('d-pick').value=iso;
@@ -2890,23 +2915,60 @@ function monthRange(){
   return [s.toISOString(),e.toISOString()];
 }
 var LM_SEQ=0,OWN_T=0,RT_T=null,PR_SEQ=0,PR_T=null;
+var LOADED_MK='',LAST_GOOD=null,LM_FAIL=null;   /* الشهر اللي الأرقام اللي على الشاشة بتاعته فعلاً */
 function markOwn(){OWN_T=Date.now();MCACHE={};WE_T=0;CASH_T=0}
 var MCACHE={};
+var MF_T=null;
+function monthFailShow(){
+  var ar=LANG==='ar',nm=viewMonth.toLocaleDateString(ar?'ar-EG':'en-GB',{month:'long',year:'numeric'});
+  var el=document.getElementById('mfail');if(!el)return;
+  var desk=window.matchMedia('(min-width:1000px)').matches;
+  el.innerHTML='<div class="mf-msg">'+ic('ban')+'<span><b>'+(ar?'الشهر مجاش — النت وقع':'That month did not load — the connection dropped')+'</b>'+(desk?' · ':'<br>')+'<span class="mf-sub">'+(ar?'لسه بتشوف ':'Still showing ')+esc(nm)+'</span></span></div>'
+    +'<button class="mf-b" onclick="monthFailRetry()">'+ic('undo')+'<span>'+(ar?'إعادة المحاولة':'Retry')+'</span></button>';
+  el.classList.add('on');document.documentElement.classList.add('mf-open');
+  if(desk){var hh=Math.ceil(el.getBoundingClientRect().height);document.documentElement.style.setProperty('--mf-shift',(hh+10)+'px')}
+  clearTimeout(MF_T);MF_T=setTimeout(monthFailHide,20000);
+}
+function monthFailHide(){clearTimeout(MF_T);var el=document.getElementById('mfail');if(el)el.classList.remove('on');document.documentElement.classList.remove('mf-open');document.documentElement.style.removeProperty('--mf-shift')}
+function monthFailRetry(){monthFailHide();retryMonthLoad()}
+function retryMonthLoad(){
+  var f=LM_FAIL;if(!f)return;
+  viewMonth=new Date(f.y,f.m,1);dayDate=new Date(f.day);
+  loadMonth(true);
+}
 async function loadMonth(force){
   var my=++LM_SEQ;
   var ck=mkey(viewMonth);
-  if(!force&&MCACHE[ck]&&Date.now()-MCACHE[ck].at<60000){ENTRIES=MCACHE[ck].rows;renderAll();if(VIEW==='ana')renderChart();return}
+  if(!force&&MCACHE[ck]&&Date.now()-MCACHE[ck].at<60000){ENTRIES=MCACHE[ck].rows;LOADED_MK=ck;renderAll();if(VIEW==='ana')renderChart();return}
   var r=monthRange();
   var q=await sb.from('entries').select('*').gte('created_at',r[0]).lt('created_at',r[1]).order('created_at',{ascending:false});
   if(my!==LM_SEQ)return; /* a newer load is running: drop this stale answer */
-  if(!q.error){ENTRIES=q.data||[];MCACHE[ck]={at:Date.now(),rows:ENTRIES}}
+  if(!q.error){
+    ENTRIES=q.data||[];LOADED_MK=ck;MCACHE[ck]={at:Date.now(),rows:ENTRIES};
+    LM_FAIL=null;monthFailHide();
+    try{pendingMerge()}catch(e){}
+  }else if(LOADED_MK&&LOADED_MK!==ck&&LAST_GOOD){
+    /* الشهر المطلوب مجاش: نرجع للشهر اللي البيانات بتاعته فعلاً على الشاشة، مش نعرض أرقامه تحت اسم شهر تاني */
+    LM_FAIL={ck:ck,y:viewMonth.getFullYear(),m:viewMonth.getMonth(),day:new Date(dayDate)};
+    viewMonth=new Date(LAST_GOOD.y,LAST_GOOD.m,1);dayDate=new Date(LAST_GOOD.day);
+    monthFailShow();
+  }else if(!LOADED_MK){
+    LM_FAIL={ck:ck,y:viewMonth.getFullYear(),m:viewMonth.getMonth(),day:new Date(dayDate)};
+    monthFailShow();
+  }
   renderAll();
   if(VIEW==='ana')renderChart();
   if(VIEW==='search'&&SEARCH_AFTER){SEARCH_AFTER=false;runSearch()}
 }
+var OWN_CIDS={};   /* الـ client_id اللي الجهاز ده كتبه: بنتجاهل صدى كتاباتنا بس، وأي تغيير من جهاز تاني بيتطبق فوراً */
+function noteOwnCid(id){
+  if(!id)return;OWN_CIDS[id]=Date.now();
+  Object.keys(OWN_CIDS).forEach(function(k){if(Date.now()-OWN_CIDS[k]>300000)delete OWN_CIDS[k]});
+}
 function subscribeRealtime(){
-  sb.channel('entries-live').on('postgres_changes',{event:'*',schema:'public',table:'entries'},function(){
-    if(Date.now()-OWN_T<2500)return; /* our own change is already on screen */
+  sb.channel('entries-live').on('postgres_changes',{event:'*',schema:'public',table:'entries'},function(pl){
+    var nw=pl&&pl.new;
+    if(pl&&pl.eventType==='INSERT'&&nw&&nw.client_id&&OWN_CIDS[nw.client_id])return; /* صدى حفظنا، والشاشة محدّثة أصلاً */
     clearTimeout(RT_T);RT_T=setTimeout(function(){MCACHE={};WE_T=0;loadMonth(true)},400);
   }).subscribe();
   sb.channel('settings-live').on('postgres_changes',{event:'*',schema:'public',table:'settings'},function(){loadSettings()}).subscribe();
@@ -3661,7 +3723,7 @@ function devLine(e){
 async function insertEntry(p){
   p.device=DEVSTR;
   /* مفتاح منع التكرار: بيتولد مرة واحدة لكل عملية وبيتبعت مع الطلب، فأي إعادة إرسال لنفس العملية مابتسجلش صف تاني */
-  if(!p.client_id)p.client_id=uuid();
+  if(!p.client_id){p.client_id=uuid();noteOwnCid(p.client_id)}
   var r=await sb.from('entries').upsert(p,{onConflict:'client_id',ignoreDuplicates:true}).select();
   if(r.error&&/device/i.test(r.error.message||'')){delete p.device;r=await sb.from('entries').upsert(p,{onConflict:'client_id',ignoreDuplicates:true}).select()}
   return r;
@@ -3829,7 +3891,9 @@ async function autoSummary(){
   if(q.data&&q.data.length)openSummary(y,true);
 }
 function checkRollover(){
-  var nk=dkey(new Date());if(!LASTDAYKEY||nk===LASTDAYKEY)return;
+  var nk=dkey(new Date());
+  if(nk!==PR_DAY)try{loadPrayers()}catch(e){}   /* مواقيت اليوم الجديد، وبنعيد المحاولة لو النت كان وقع */
+  if(!LASTDAYKEY||nk===LASTDAYKEY)return;
   var wasToday=dkey(dayDate)===LASTDAYKEY;LASTDAYKEY=nk;
   if(wasToday){dayDate=new Date();syncMonthToDay()}
 }
@@ -4322,11 +4386,15 @@ function testNotif(){
 function prayerCheck(){
   if(!PRAYERS||!PRAYERS.length)return;
   if(PREFS.prayerNotif!==true)return;
-  var now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),today=dkey(now);
+  var now=new Date(),nowMin=now.getHours()*60+now.getMinutes(),today=dkey(now);
   if(!PREFS.prayerSent||typeof PREFS.prayerSent!=='object')PREFS.prayerSent={};
   var changed=false;
   PRAYERS.forEach(function(p){
-    if(!p[2]||p[2]!==hm)return;
+    if(!p[2])return;
+    var t=p[2].split(':');if(t.length<2)return;
+    var pm=(+t[0])*60+(+t[1]),diff=nowMin-pm;
+    if(diff<0&&nowMin<180&&pm>1200)diff+=1440;   /* الصلاة كانت قبل نص الليل */
+    if(diff<0||diff>15)return;                  /* لسه مجاتش، أو فاتت من زمان: مش هننبّه متأخر */
     var k=today+'|'+p[1];if(PREFS.prayerSent[k])return;
     PREFS.prayerSent[k]=Date.now();changed=true;
     sysNotify(L('وقت صلاة '+p[0],p[1]+' time'),L('صلاة '+p[0]+' — '+p[2],p[1]+' — '+p[2]),'prayer-'+k);
@@ -4344,7 +4412,8 @@ function qFind(id){for(var i=0;i<QUEUE.length;i++)if(QUEUE[i].id===id)return QUE
 function qDrop(id){QUEUE=QUEUE.filter(function(x){return x.id!==id});qSave();ENTRIES=ENTRIES.filter(function(x){return x.id!==id});renderAll();renderWalletPick();return Promise.resolve()}
 function queuePending(p,wid){
   DUP_BYPASS=false;
-  var id=p.client_id||uuid(),row={id:id,client_id:id,type:p.type,amount:p.amount,commission:p.commission,note:p.note,branch:p.branch,status:'active',
+  var id=p.client_id||uuid();noteOwnCid(id);
+  var row={id:id,client_id:id,type:p.type,amount:p.amount,commission:p.commission,note:p.note,branch:p.branch,status:'active',
     created_at:p.created_at||new Date().toISOString(),pending:true};
   QUEUE.push({id:id,row:row,w:(wid&&wid!=='none')?wid:null,t:Date.now()});qSave();
   ENTRIES=[row].concat(ENTRIES.filter(function(x){return x.id!==id}));
@@ -4700,6 +4769,7 @@ function fillQWallet(){var s=document.getElementById('q-wallet');if(!s)return;va
   </div>
 </div>
 <div id="utoast" aria-live="polite"></div>
+<div id="mfail" role="alert" aria-live="assertive"></div>
 <div id="moreov" onclick="closeMore()"></div>
 <div id="moresheet" class="glass"></div>
 <div id="toast"></div>
