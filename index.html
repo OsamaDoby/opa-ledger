@@ -386,7 +386,7 @@ html,body,*{touch-action:manipulation}
 /* v4: floating bottom nav, per-type colors, skeleton, summary, who */
 .vtabs{display:none!important}
 body{padding-bottom:104px}
-#bnav{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(calc(100% - 24px),460px);height:70px;display:flex;align-items:stretch;gap:2px;padding:5px;border-radius:36px;
+#bnav{position:fixed;z-index:40;left:0;right:0;margin-inline:auto;bottom:max(12px,env(safe-area-inset-bottom));width:min(calc(100% - 24px),460px);height:70px;display:flex;align-items:stretch;gap:2px;padding:5px;border-radius:36px;
   background:color-mix(in srgb,var(--bg) 38%,transparent);border:1px solid rgba(255,255,255,.16);
   -webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(0,0,0,.18),0 18px 40px -14px rgba(0,0,0,.65),0 2px 8px rgba(0,0,0,.25)}
@@ -1087,23 +1087,20 @@ html[dir=ltr] #utoast .ut-bar{transform-origin:left}
    narrow items it turns into an oversized circle over its neighbours, so the active
    item carries its own pill instead. */
 @media(max-width:999px){
-  #bnav{height:64px!important;padding:4px!important;border-radius:20px!important;
+  #bnav{height:68px!important;padding:5px!important;border-radius:34px!important;
     gap:0!important;justify-content:flex-start!important;
-    background:var(--bg)!important;border:1px solid var(--line)!important;
-    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
-    box-shadow:0 12px 28px -16px rgba(0,0,0,.55)!important;
     overflow-x:auto!important;overflow-y:hidden!important;
     scrollbar-width:none;-ms-overflow-style:none;
     overscroll-behavior-x:contain;scroll-behavior:smooth}
   #bnav::-webkit-scrollbar{display:none}
   #bnav .lens,#bnav .lensi{display:none!important}
-  #bnav>button{flex:0 0 64px!important;min-width:0!important;height:100%!important;
-    padding:0 3px!important;gap:3px!important;border-radius:16px!important;
+  #bnav>button{flex:0 0 auto!important;min-width:64px!important;height:100%!important;
+    padding:0 9px!important;gap:3px!important;border-radius:16px!important;
     color:var(--mut)!important;background:none!important;box-shadow:none!important}
   #bnav>button svg.i{width:20px!important;height:20px!important}
-  #bnav>button>span{display:-webkit-box!important;white-space:normal!important;
-    -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-    font-size:9px!important;line-height:1.15!important;max-width:100%!important}
+  #bnav>button>span{display:block!important;white-space:nowrap!important;
+    overflow:hidden;text-overflow:clip;
+    font-size:9.5px!important;line-height:1.1!important;max-width:100%!important}
   #bnav>button.on{color:var(--a)!important;
     background:color-mix(in srgb,var(--a) 15%,transparent)!important;
     box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a) 45%,transparent)!important}
@@ -1212,7 +1209,7 @@ html.lk-strip #bnav .lens{display:none!important}
 .vfill-in{padding:22px 14px;text-align:center;color:var(--mut);font-size:13.5px;font-weight:800}
 .vfill-b{text-align:center;padding:0 14px 18px}
 .vfill-b .btn{height:40px;padding:0 18px}
-#bnav{touch-action:none}
+#bnav{touch-action:pan-x}
 
 }
 /* حركة: خطف سريع، transform/opacity فقط */
@@ -1244,17 +1241,15 @@ html.lk-strip #blocks>[data-blk="profits"]{order:5}
 }
 
 /* ============ إصلاحات دفعة المراجعة ============ */
-/* iOS detaches a position:fixed bar that carries a backdrop-filter — it scrolls with the page.
-   The blur goes, the bar keeps a solid surface so it stays pinned to the viewport bottom. */
-#bnav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;will-change:auto!important}
-html.lk-strip #bnav{background:#0b0b0e!important}
-html.lk-strip.lk-light #bnav{background:#fff!important}
-html:not(.lk-strip) #bnav{background:rgba(18,20,28,.97)!important}
-html:not(.lk-strip):not(.dark) #bnav{background:rgba(255,255,255,.97)!important}
+/* iOS detaches a position:fixed bar that carries a transform, so the bar is centred with
+   margins instead of translateX. The blur stays on the bar: it keeps the glass look and
+   stays pinned to the bottom of the screen. */
+#bnav{transform:none!important;left:0!important;right:0!important;margin-inline:auto!important;will-change:auto!important}
+html.lk-strip #bnav{background:rgba(11,11,14,.80)!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important}
+html.lk-strip.lk-light #bnav{background:rgba(255,255,255,.82)!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important}
+html:not(.lk-strip) #bnav{background:rgba(var(--gc),max(.34,calc(var(--bab)*var(--gm))))!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important}
+html:not(.lk-strip):not(.dark) #bnav{background:rgba(255,255,255,.62)!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important}
 @media(max-width:999px){
-  #bnav button{flex:1 1 0!important;min-width:0!important;overflow:hidden!important;padding:0 2px!important}
-  #bnav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  html.lk-strip #bnav button span{font-size:9.5px!important}
   html.lk-strip .nav .ib{width:42px!important;height:40px!important}
 }
 @media(max-width:999px){
@@ -2847,9 +2842,9 @@ async function loadSettings(){
       }
     });
     /* أول تشغيل بعد «شريط»: اللي كان على الشكل الافتراضي القديم يتحول له مرة واحدة */
-    var _LKS=['aurora','gold','clean','supa','soft','bold','paper','ios','fin','pro','strip'];
+    var _LKS=['strip','glass','aurora','gold','clean','supa','soft','bold','paper','ios','fin','pro'];
     if(!PREFS.look||_LKS.indexOf(PREFS.look)<0){PREFS.look='strip';setTimeout(function(){saveSetting('prefs',PREFS)},500)}
-    else if(PREFS.look==='glass'&&!PREFS.lookMoved){PREFS.look='strip';PREFS.lookMoved=1;setTimeout(function(){saveSetting('prefs',PREFS)},500)}
+    if(PREFS.lookMoved&&PREFS.look==='strip'){try{delete PREFS.lookMoved}catch(e){PREFS.lookMoved=0}}
     rebuildTypes();rebuildBranches();extraRefresh();
     if(FIRST_LOAD){FIRST_LOAD=false;if(PREFS.defaultBranch&&BRANCHES.find(function(b){return b[0]===PREFS.defaultBranch}))BRANCH=PREFS.defaultBranch}
     applyPrefs();applyLang();
@@ -3177,6 +3172,7 @@ function lensSync(instant){
   document.addEventListener('pointerdown',function(e){var bn=B();if(!bn||!bn.contains(e.target))return;down=true;sx=e.clientX;LENS.drag=false;sid=e.pointerId;geo=null;lastX=null},{passive:true});
   document.addEventListener('pointermove',function(e){
     if(!down)return;var bn=B();if(!bn)return;
+    if(bn.scrollWidth>bn.clientWidth+4)return; /* the strip scrolls on its own here */
     if(!LENS.drag){
       if(Math.abs(e.clientX-sx)<8)return;
       LENS.drag=true;geo=measure(bn);
