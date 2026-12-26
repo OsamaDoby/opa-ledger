@@ -852,6 +852,11 @@ html.lk-kohly:not(.dark) .pos,html.lk-kohly:not(.dark) .up{color:#059669!importa
 /* عمود الربح في جدول العمليات لسه بلونه الأخضر — الكحلي مش بيلوّن أرقام الحالة */
 html.lk-kohly.dark .num[style*="var(--a)"]{color:#34d399!important}
 html.lk-kohly:not(.dark) .num[style*="var(--a)"]{color:#059669!important}
+/* صافي اليوم: أخضر من الصفر وطالع، أحمر لو بالسالب */
+html.lk-kohly.dark .kpi.net b.netpos{color:#34d399!important}
+html.lk-kohly.dark .kpi.net b.netneg{color:#fb7185!important}
+html.lk-kohly:not(.dark) .kpi.net b.netpos{color:#059669!important}
+html.lk-kohly:not(.dark) .kpi.net b.netneg{color:#e11d48!important}
 html.lk-kohly .tile{background:var(--g)!important;border:1px solid var(--gb)!important}
 html.lk-kohly .tile:hover{border-color:color-mix(in srgb,var(--a) 55%,var(--gb))!important}
 html.lk-kohly input:focus,html.lk-kohly select:focus{border-color:var(--a)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 18%,transparent)!important}
@@ -2598,6 +2603,7 @@ function renderAll(){
   setNum('t-prof',prof);
   setNum('t-exp',exp);
   setNum('t-net',prof-exp);
+  var _tnet=document.getElementById('t-net');if(_tnet){var _nv=prof-exp;_tnet.classList.toggle('netneg',_nv<0);_tnet.classList.toggle('netpos',_nv>=0)}
   /* cancelled entries of the selected day */
   var canc=PREFS.showCancelled===false?[]:ENTRIES.filter(function(e){return (e.branch||'main')===BRANCH&&e.status==='cancelled'&&sameDay(e.created_at,dayDate)}).sort(function(a,b){return a.created_at<b.created_at?-1:1});
   CANC_LIST=canc;
