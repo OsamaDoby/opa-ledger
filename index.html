@@ -813,14 +813,14 @@ html.lk-kohly.dark{
   --bg:#020617!important;--tx:#e8eefb!important;--mut:#94a3b8!important;
   --g:#0b1220!important;--g2:#0f172a!important;--gb:rgba(148,163,184,.16)!important;--gs:transparent!important;
   --line:rgba(148,163,184,.15)!important;--field:#0b1220!important;
-  --a:#38bdf8!important;--a2:#0ea5e9!important;--ex:#fb7185!important;--warn:#fbbf24!important;--on:#fff!important;--icon:#38bdf8!important;
+  --a:#38bdf8!important;--a2:#0ea5e9!important;--ex:#fb7185!important;--warn:#fbbf24!important;--on:#fff!important;
   --r:16px!important;--pad:16px!important;--gap:12px!important;
 }
 html.lk-kohly:not(.dark){
   --bg:#f5f8fe!important;--tx:#0a1224!important;--mut:#5a6b86!important;
   --g:#ffffff!important;--g2:#f2f6fd!important;--gb:rgba(11,18,36,.1)!important;--gs:transparent!important;
   --line:rgba(11,18,36,.1)!important;--field:#ffffff!important;
-  --a:#0284c7!important;--a2:#0ea5e9!important;--ex:#e11d48!important;--warn:#b45309!important;--on:#fff!important;--icon:#0ea5e9!important;
+  --a:#0284c7!important;--a2:#0ea5e9!important;--ex:#e11d48!important;--warn:#b45309!important;--on:#fff!important;
   --r:16px!important;--pad:16px!important;--gap:12px!important;
 }
 html.lk-kohly body{background:var(--bg)!important;background-image:none!important;color:var(--tx)}
@@ -845,8 +845,13 @@ html.lk-kohly .tabs button{border-radius:10px!important;color:var(--mut)!importa
 html.lk-kohly .tabs button.on{background:color-mix(in srgb,var(--a) 15%,transparent)!important;color:var(--a)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a) 32%,transparent)!important}
 html.lk-kohly .seg{background:var(--field)!important;border:1px solid var(--line)!important;border-radius:14px!important}
 html.lk-kohly .seg button.on{background:var(--a2)!important;color:#fff!important;box-shadow:none!important}
-html.lk-kohly .ico{border-radius:12px!important;background:color-mix(in srgb,var(--a) 12%,transparent)!important;
-  border:1px solid color-mix(in srgb,var(--a) 26%,transparent)!important;box-shadow:none!important;color:var(--a)!important}
+/* أيقونات الأنواع بتحتفظ بلونها الأصلي — «كحلي» بيلوّن الأسطح والنص والحدود بس */
+html.lk-kohly .ico{border-radius:12px!important;box-shadow:none!important}
+html.lk-kohly.dark .pos,html.lk-kohly.dark .up{color:#34d399!important}
+html.lk-kohly:not(.dark) .pos,html.lk-kohly:not(.dark) .up{color:#059669!important}
+/* عمود الربح في جدول العمليات لسه بلونه الأخضر — الكحلي مش بيلوّن أرقام الحالة */
+html.lk-kohly.dark .num[style*="var(--a)"]{color:#34d399!important}
+html.lk-kohly:not(.dark) .num[style*="var(--a)"]{color:#059669!important}
 html.lk-kohly .tile{background:var(--g)!important;border:1px solid var(--gb)!important}
 html.lk-kohly .tile:hover{border-color:color-mix(in srgb,var(--a) 55%,var(--gb))!important}
 html.lk-kohly input:focus,html.lk-kohly select:focus{border-color:var(--a)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 18%,transparent)!important}
