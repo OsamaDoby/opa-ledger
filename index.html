@@ -1297,6 +1297,8 @@ html:not(.dark) #bnav .lensf{background:rgba(255,255,255,.66)!important}
    margins instead of translateX. The blur stays on the bar: it keeps the glass look and
    stays pinned to the bottom of the screen. */
 #bnav{transform:none!important;left:0!important;right:0!important;margin-inline:auto!important;will-change:auto!important}
+/* desktop: that centring must not drag the rail off the right lane the page reserves for it */
+@media(min-width:1000px){#bnav{left:auto!important;right:14px!important;margin-inline:0!important}}
 html.lk-strip #bnav{background:rgba(11,11,14,.80)!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important}
 html.lk-strip.lk-light #bnav{background:rgba(255,255,255,.82)!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important}
 html:not(.lk-strip) #bnav{-webkit-backdrop-filter:blur(18px) saturate(180%)!important;backdrop-filter:blur(18px) saturate(180%)!important}
@@ -1707,6 +1709,16 @@ html.dv-tab #blocks,html.dv-tab [data-blk],html.dv-tab .a-entry,html.dv-tab .twi
         </table>
         </div>
         <div class="empty" id="pr-empty" data-ar="لا توجد عمليات في الفترة دي" data-en="No entries in this period">لا توجد عمليات في الفترة دي</div>
+        <div id="dp-wrap">
+          <div class="sec" data-ar="أرباح الأقسام" data-en="Department results">أرباح الأقسام</div>
+          <div style="overflow-x:auto">
+            <table id="dp-table">
+              <thead><tr><th data-ar="القسم" data-en="Department">القسم</th><th data-ar="الربح" data-en="Profit">الربح</th><th data-ar="المصاريف" data-en="Expenses">المصاريف</th><th data-ar="الصافي" data-en="Net">الصافي</th></tr></thead>
+              <tbody id="dp-body"></tbody>
+            </table>
+          </div>
+          <p class="sub" style="margin:6px 0 0" data-ar="مصاريف السوفت بتتخصم من أرباح السوفت، ومصاريف الهارد من أرباح الهارد. المصاريف العامة مش داخلة فيهم." data-en="Software expenses come off software profit, hardware expenses off hardware profit. General expenses stay out of both.">مصاريف السوفت بتتخصم من أرباح السوفت، ومصاريف الهارد من أرباح الهارد. المصاريف العامة مش داخلة فيهم.</p>
+        </div>
         <div class="kpis" style="margin:14px 0 0;grid-template-columns:repeat(3,1fr)">
           <div class="glass kpi"><span data-ar="إجمالي الربح" data-en="Total profit">إجمالي الربح</span><b class="num pos" id="pr-prof">0</b></div>
           <div class="glass kpi exp"><span data-ar="المصاريف" data-en="Expenses">المصاريف</span><b class="num" id="pr-exp">0</b></div>
@@ -2150,7 +2162,9 @@ var DEFAULT_TYPES = [
  ['topup','شحن رصيد','Airtime top-up','topup','in',0],
  ['epay','مدفوعات إلكترونية','E-payments','epay','in',0],
  ['hw','صيانة هاردوير','Hardware repair','hw','in',0],
+ ['hwexp','مصاريف هارد','Hardware expenses','hw','ex',0],
  ['sw','صيانة سوفتوير','Software service','sw','in',0],
+ ['swexp','مصاريف سوفت','Software expenses','sw','ex',0],
  ['sale','بيع','Sale','sale','in',0],
  ['purchase','شراء','Purchase','purchase','in',0],
  ['exchange','استبدال','Exchange','exchange','in',0],
@@ -3242,6 +3256,17 @@ async function renderProfitsNow(){
     prof+=s.comm;
     html+='<tr><td><div class="tcell">'+tile(r.icon||'tag',false,true)+'<span>'+esc(LANG==='ar'?r.ar:(r.en||r.ar))+' <small class="rmtag">'+L('محذوف','removed')+'</small></span></div></td><td class="num">'+s.count+'</td><td class="num">'+fmt(s.amount)+'</td><td class="num pos" style="font-weight:800">'+fmt(s.comm)+'</td></tr>';
   });
+  /* department result: the department's own profit minus its own expense item. The general expense stays out of both. */
+  var dp='';
+  [['sw','swexp'],['hw','hwexp']].forEach(function(p){
+    var pf=+((stats[p[0]]||{}).comm)||0, sx=+((stats[p[1]]||{}).amount)||0, nt=pf-sx;
+    dp+='<tr><td><div class="tcell">'+tile(tIcon(p[0]),false,true)+'<span>'+esc(tName(p[0]))+'</span></div></td>'
+      +'<td class="num pos">'+fmt(pf)+'</td>'
+      +'<td class="num" style="color:var(--ex)">'+fmt(sx)+'</td>'
+      +'<td class="num '+(nt<0?'':'pos')+'"'+(nt<0?' style="color:var(--ex)"':'')+'>'+fmt(nt)+'</td></tr>';
+  });
+  document.getElementById('dp-body').innerHTML=dp;
+  document.getElementById('dp-wrap').style.display=rows.length?'':'none';
   document.getElementById('pr-body').innerHTML=html;
   document.getElementById('pr-empty').style.display=html?'none':'block';
   document.getElementById('pr-label').textContent=b[2];
@@ -5909,7 +5934,7 @@ td .tcell>div>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;dis
 .cat b span{flex:none!important;font-size:10.5px!important;font-weight:700!important;opacity:.7}
 /* equal column widths: same first-column share on every screen of the same shape */
 table:has(#today-body) th:first-child,table:has(#canc-body) th:first-child{width:46%}
-table:has(#pr-body) th:first-child,table:has(#q-body) th:first-child,table:has(#cash-hist) th:first-child{width:38%}
+table:has(#pr-body) th:first-child,table:has(#q-body) th:first-child,table:has(#cash-hist) th:first-child,table:has(#dp-body) th:first-child{width:38%}
 table:has(#cmp-body) th:first-child{width:28%}
 /* the device + maintenance tables keep their own colgroups: same rhythm, no clipping */
 table.dv-tbl th{height:var(--hrow);padding:0 6px;font-size:var(--t-th);font-weight:700}
